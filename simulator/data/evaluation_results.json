@@ -1,0 +1,13 @@
+{
+  "raw_events": 1212,
+  "standalone_suspicious_triggers": 11,
+  "cybertrace_incidents_entity_res_ON": 2,
+  "hero_incident_events_captured_ON": 7,
+  "ablation_incidents_entity_res_OFF": 2,
+  "naive_ip_10min_alerts": 5,
+  "alert_compression_ratio": "1212 -> 11 -> 2",
+  "falsifier_caught_unsupported_exfil": true,
+  "falsifier_downgraded_claims": [
+    "Downgraded 'Data Exfiltration Confirmed' -> 'Suspected Data Staging (no outbound egress/bulk-read telemetry)'"
+  ]
+}
