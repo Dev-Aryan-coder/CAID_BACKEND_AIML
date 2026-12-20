@@ -1,6 +1,7 @@
 # Secrets & local env
 .env
 *.local
+application-local.properties
 
 # Python
 __pycache__/

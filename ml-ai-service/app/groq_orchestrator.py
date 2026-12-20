@@ -12,10 +12,18 @@ from .models import (
 )
 from .sanitizer import sanitize_log_text, wrap_untrusted_events
 
-MODEL_20B = "openai/gpt-oss-20b"
-MODEL_120B = "openai/gpt-oss-120b"
-MODEL_CHALLENGER = "qwen/qwen3.8-27b"
-MODEL_GUARD = "openai/gpt-oss-safeguard-20b"
+MODEL_20B = os.getenv("AI_ROUTER_MODEL", "openai/gpt-oss-20b")
+MODEL_120B = os.getenv("AI_INVESTIGATOR_MODEL", "openai/gpt-oss-120b")
+MODEL_CHALLENGER = os.getenv("AI_CHALLENGER_MODEL", "qwen/qwen3.8-27b")
+MODEL_GUARD = os.getenv("AI_GUARD_MODEL", "openai/gpt-oss-safeguard-20b")
+
+
+def _resolve_api_key(role_env: str) -> str:
+    return (
+        os.getenv(role_env, "").strip()
+        or os.getenv("GROQ_API_KEY", "").strip()
+        or os.getenv("AI_FALLBACK_API_KEY", "").strip()
+    )
 
 ACTION_PLAYBOOK: Dict[str, Tuple[str, str]] = {
     "initial_access": ("REVOKE_SESSIONS", "Invalidate active SSO/OAuth tokens and enforce MFA step-up"),
@@ -111,7 +119,7 @@ async def run_investigation(req: InvestigateRequest) -> InvestigateResponse:
         for p in req.pitfalls[:5]
     ) or "None recorded."
 
-    groq_key = os.getenv("GROQ_API_KEY", "").strip()
+    groq_key = _resolve_api_key("AI_INVESTIGATOR_API_KEY") or _resolve_api_key("AI_ROUTER_API_KEY")
     models_used: List[str] = []
     used_fallback = False
 
