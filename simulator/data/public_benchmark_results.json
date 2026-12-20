@@ -1,0 +1,52 @@
+{
+  "dataset": {
+    "name": "OTRF Security-Datasets (Mordor) \u2014 LSASS_campaign_01",
+    "file": "metasploit_logonpasswords_lsass_memory_dump.json",
+    "license": "MIT",
+    "source_url": "https://github.com/OTRF/Security-Datasets",
+    "total_raw_events": 53698,
+    "top_channels": {
+      "Microsoft-Windows-Sysmon/Operational": 47906,
+      "Microsoft-Windows-PowerShell/Operational": 3081,
+      "Security": 2153,
+      "Windows PowerShell": 472,
+      "Application": 82,
+      "System": 4
+    }
+  },
+  "compression": {
+    "raw_events": 53698,
+    "standalone_suspicious_triggers": 67,
+    "naive_ip_10m_alerts": 67,
+    "caid_entity_res_OFF_incidents": 8,
+    "caid_entity_res_ON_incidents": 1,
+    "ratio_summary": "53698 -> 67 -> 1"
+  },
+  "trigger_breakdown": {
+    "by_stage": {
+      "privilege_escalation": 60,
+      "execution": 6,
+      "lateral_movement": 1
+    },
+    "by_mitre": {
+      "T1134": 56,
+      "T1059": 3,
+      "T1021": 1,
+      "T1003.001": 4,
+      "T1059.001": 3
+    },
+    "events_missing_source_ip": 66
+  },
+  "ablation_insight": "Naive IP-only (10m) generated 67 fragmented alerts because 66/67 real endpoint triggers lack a SourceIp. Disabling Entity Resolution produced 8 cluster(s); enabling CAID Entity+Host+IP correlation collapsed them into 1 correlated incident(s).",
+  "live_api_ingest_sample": {
+    "sent_events": 58,
+    "result": {
+      "status": 200,
+      "response": {
+        "ingested": 58,
+        "incidentIds": [],
+        "incidentsEmitted": 0
+      }
+    }
+  }
+}

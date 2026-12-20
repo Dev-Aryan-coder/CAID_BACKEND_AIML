@@ -20,6 +20,9 @@ backend/target/
 frontend/node_modules/
 frontend/dist/
 
+# Large downloaded public datasets (keep summary JSON only)
+simulator/data/public/
+
 # Logs & temp
 *.log
 .DS_Store

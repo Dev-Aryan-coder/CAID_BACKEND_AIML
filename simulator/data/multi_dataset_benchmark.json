@@ -1,0 +1,102 @@
+{
+  "summary": {
+    "datasets_evaluated": 4,
+    "total_raw_events": 96348,
+    "total_suspicious_triggers": 307,
+    "total_naive_ip_10m_alerts": 235,
+    "total_entity_res_OFF_clusters": 42,
+    "total_entity_res_ON_incidents": 29,
+    "overall_compression_ratio": "96348 -> 307 -> 29"
+  },
+  "campaigns": [
+    {
+      "campaign": "LSASS_campaign_01 (logonpasswords)",
+      "license": "MIT (OTRF Security-Datasets)",
+      "sources": [
+        "Application",
+        "Security",
+        "Microsoft-Windows-Sysmon/Operational",
+        "System",
+        "Windows PowerShell"
+      ],
+      "raw_events": 53698,
+      "suspicious_triggers": 67,
+      "missing_source_ip": 66,
+      "naive_ip_10m_alerts": 67,
+      "entity_res_OFF_clusters": 8,
+      "entity_res_ON_incidents": 1,
+      "mitre_techniques": {
+        "T1134": 56,
+        "T1059": 3,
+        "T1021": 1,
+        "T1003.001": 4,
+        "T1059.001": 3
+      },
+      "compression_ratio": "53698 -> 67 -> 1"
+    },
+    {
+      "campaign": "LSASS_campaign_02 (procdump)",
+      "license": "MIT (OTRF Security-Datasets)",
+      "sources": [
+        "Application",
+        "Security",
+        "Microsoft-Windows-Sysmon/Operational",
+        "System",
+        "Windows PowerShell"
+      ],
+      "raw_events": 42482,
+      "suspicious_triggers": 77,
+      "missing_source_ip": 77,
+      "naive_ip_10m_alerts": 77,
+      "entity_res_OFF_clusters": 5,
+      "entity_res_ON_incidents": 1,
+      "mitre_techniques": {
+        "T1134": 68,
+        "T1059": 2,
+        "T1003.001": 4,
+        "T1059.001": 3
+      },
+      "compression_ratio": "42482 -> 77 -> 1"
+    },
+    {
+      "campaign": "GoldenSAMLADFSMailAccess",
+      "license": "MIT (OTRF Security-Datasets)",
+      "sources": {
+        "cloud_iam": 4,
+        "endpoint": 9,
+        "saas_mail": 1,
+        "identity": 38
+      },
+      "raw_events": 52,
+      "suspicious_triggers": 47,
+      "missing_source_ip": 47,
+      "naive_ip_10m_alerts": 47,
+      "entity_res_OFF_clusters": 3,
+      "entity_res_ON_incidents": 1,
+      "mitre_techniques": {
+        "T1098": 4,
+        "T1059": 9,
+        "T1114": 1,
+        "T1606.002": 33
+      },
+      "compression_ratio": "52 -> 47 -> 1"
+    },
+    {
+      "campaign": "Splunk Attack Data \u2014 AWS CloudTrail (T1098 DeletePolicy)",
+      "license": "Apache-2.0 (Splunk Attack Data)",
+      "sources": {
+        "cloud_iam": 116
+      },
+      "raw_events": 116,
+      "suspicious_triggers": 116,
+      "missing_source_ip": 0,
+      "naive_ip_10m_alerts": 44,
+      "entity_res_OFF_clusters": 26,
+      "entity_res_ON_incidents": 26,
+      "mitre_techniques": {
+        "T1098": 116
+      },
+      "compression_ratio": "116 -> 116 -> 26"
+    }
+  ]
+}

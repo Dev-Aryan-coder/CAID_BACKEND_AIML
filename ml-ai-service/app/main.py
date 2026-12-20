@@ -3,6 +3,8 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+load_dotenv(os.path.join(os.path.dirname(__file__), "..", "..", ".env"))
+
 from .falsifiers import run_plain_code_falsifiers
 from .groq_orchestrator import run_investigation
 from .ml_scorer import IsolationForestScorer
@@ -12,8 +14,6 @@ from .models import (
     ScoreRequest,
     ScoreResponse,
 )
-
-load_dotenv(os.path.join(os.path.dirname(__file__), "..", "..", ".env"))
 
 app = FastAPI(
     title="CyberTrace AI — ML & Groq Investigation Service",
@@ -32,11 +32,24 @@ scorer = IsolationForestScorer()
 
 @app.get("/health")
 def health():
+    groq_ok = any(
+        os.getenv(k, "").strip()
+        for k in (
+            "GROQ_API_KEY",
+            "AI_ROUTER_API_KEY",
+            "AI_INVESTIGATOR_API_KEY",
+            "AI_CHALLENGER_API_KEY",
+            "AI_FALLBACK_API_KEY",
+        )
+    )
     return {
         "status": "ok",
         "service": "ml-ai-service",
-        "groq_configured": bool(os.getenv("GROQ_API_KEY", "").strip()),
+        "groq_configured": groq_ok,
         "iforest_ready": True,
+        "hero_cache_present": os.path.exists(
+            os.path.join(os.path.dirname(__file__), "hero_cache.json")
+        ),
     }
 
 
