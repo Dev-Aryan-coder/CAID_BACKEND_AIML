@@ -18,14 +18,6 @@ import java.util.*;
 @RequiredArgsConstructor
 public class CorrelationEngineService {
 
-    private static final Map<String, Integer> STAGE_RANK = Map.of(
-            "initial_access", 1,
-            "execution", 2,
-            "privilege_escalation", 3,
-            "lateral_movement", 4,
-            "exfiltration", 5
-    );
-
     private static final Comparator<NormalizedEvent> BY_TIME =
             Comparator.comparing(NormalizedEvent::getTimestamp).thenComparing(NormalizedEvent::getEventId);
     private static final double RULE_THRESHOLD = 0.35;
@@ -57,7 +49,12 @@ public class CorrelationEngineService {
     private final ObjectMapper objectMapper;
 
     /** Synchronized so two batches arriving together cannot open two incidents for one attack. */
-    public synchronized List<Incident> correlateBatch(List<NormalizedEvent> events) {
+    public List<Incident> correlateBatch(List<NormalizedEvent> events) {
+        return correlateBatch(events, true);
+    }
+
+    /** The live replay passes investigate = false until its last step, so one demo needs only one AI report. */
+    public synchronized List<Incident> correlateBatch(List<NormalizedEvent> events, boolean investigate) {
         // 1. SUPPRESS via known_changes
         List<NormalizedEvent> suspicious = new ArrayList<>();
         List<KnownChange> changes = changeRepo.findAll();
@@ -101,35 +98,19 @@ public class CorrelationEngineService {
             List<String> orderedStages = new ArrayList<>();
             Set<String> mitres = new LinkedHashSet<>();
             for (NormalizedEvent ev : cluster) {
-                if (STAGE_RANK.containsKey(ev.getKillChainStage()) && !orderedStages.contains(ev.getKillChainStage())) {
+                if (RiskScore.STAGE_RANK.containsKey(ev.getKillChainStage()) && !orderedStages.contains(ev.getKillChainStage())) {
                     orderedStages.add(ev.getKillChainStage());
                 }
                 if (ev.getMitreTechnique() != null) mitres.add(ev.getMitreTechnique());
             }
 
-            int transitions = 0;
-            int prevRank = 0;
-            for (String s : orderedStages) {
-                int r = STAGE_RANK.getOrDefault(s, 0);
-                if (prevRank > 0 && r > prevRank) transitions++;
-                prevRank = Math.max(prevRank, r);
-            }
-            double stageProgression = Math.min(1.0, transitions / 4.0);
-
             // 5. BLAST RADIUS (BFS shortest hops to Crown Jewel)
             int blastHops = computeCrownJewelBlastHops(cluster);
-            double blastFactor = blastHops <= 1 ? 1.0 : (blastHops == 2 ? 0.7 : 0.3);
 
             // 6. SCORE
-            double meanSev = cluster.stream()
-                    .mapToDouble(e -> Math.max(e.getRuleScore(), e.getMlAnomalyScore()))
-                    .average().orElse(0.0);
-            double maxMl = cluster.stream()
-                    .mapToDouble(NormalizedEvent::getMlAnomalyScore)
-                    .max().orElse(0.0);
-
-            double evidenceRisk = meanSev * 30.0 + blastFactor * 25.0 + stageProgression * 30.0 + maxMl * 15.0;
-            int riskScore = (int) Math.max(0, Math.min(100, Math.round(evidenceRisk * Math.max(0.6, visibilityScore))));
+            RiskScore score = RiskScore.of(cluster, blastHops, visibilityScore);
+            double evidenceRisk = score.evidence();
+            int riskScore = score.total();
 
             // 7. EMIT if multi-stage, near-certain evidence, unusual behaviour on several systems,
             //    a strong rule firing again and again,
@@ -205,8 +186,10 @@ public class CorrelationEngineService {
 
                 // Alert the dashboard straight away, then again once the AI report is ready.
                 sseService.broadcastIncident(inc);
-                aiClient.investigateAndPersist(inc, cluster, missingSources, becameCritical);
-                sseService.broadcastIncident(inc);
+                if (investigate) {
+                    aiClient.investigateAndPersist(inc, cluster, missingSources, becameCritical);
+                    sseService.broadcastIncident(inc);
+                }
                 emitted.add(inc);
             }
         }

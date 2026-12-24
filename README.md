@@ -1,227 +1,190 @@
-# CAID Backend & AI/ML Engine — Cyber AI Defence
+# CAID: Cyber AI Defence
 
-**CAID (Cyber AI Defence)** is an entity-aware, cross-platform multi-stage cyberattack correlation, kill-chain graph reconstruction, and falsifier-verified AI investigation platform built for **PS-01 // Cybersecurity**.
+CAID turns scattered security alerts into one attack story, and plain code checks everything the AI says about it. Built for hackathon problem statement **PS-01, Cybersecurity**.
 
-This repository (`CAID_BACKEND_AIML`) contains the **Spring Boot 4.2.1 (Java 17)** ingestion & correlation engine, the **Python FastAPI** Isolation Forest + Groq Multi-LLM investigation service, the **MySQL 8.0** schema/seed scripts, and the **log simulator & public dataset evaluator**.
+This repository holds the backend, the ML and AI service, the detection rules and the test tools. The dashboard is in [CAID_FRONTEND](https://github.com/Dev-Aryan-coder/CAID_FRONTEND).
 
-- **Backend + AI/ML Repository:** `https://github.com/Dev-Aryan-coder/CAID_BACKEND_AIML.git`
-- **Frontend Repository:** `https://github.com/Dev-Aryan-coder/CAID_FRONTEND.git`
+## What it does
 
----
+- **Reads real logs:** Windows Security, Sysmon, PowerShell and AWS CloudTrail, plus a simple JSON format for other sources.
+- **Finds suspicious events:** 53 readable rules, 7 behaviour checks such as password spraying, and an ML model that compares each user with their own past.
+- **Joins them into one incident:** by account (including aliases), IP address and computer, within a 60-minute window. The result is the same however the logs arrive.
+- **Explains the score:** every risk score shows the four parts it is made of.
+- **Investigates with AI:** several Groq models write and challenge a report. If Groq is unavailable, CAID uses a rule-based summary and says so.
+- **Checks the AI:** five Falsifiers, written in plain code, compare the report with the evidence. Unsupported sentences are crossed out.
+- **Keeps people in charge:** an analyst approves or rejects each recommended action. CAID records the decision and does not block or isolate anything itself.
 
-## System Architecture
-
-```text
-Heterogeneous Logs (Auth / Cloud / Endpoint / Database / Network)
-        │
-        ▼
-[Spring Boot 4.2.1 — :8080]
-  ├── EcsNormalizationService       (Normalizes heterogeneous logs -> ECS schema)
-  ├── EntityAlias + AssetRegistry   (Resolves identities across systems + asset criticality)
-  ├── RuleAndMlDetectionService     (MITRE ATT&CK rules + calls FastAPI Isolation Forest)
-  ├── CorrelationEngineService      (Sliding-window entity correlation + stage progression risk)
-  ├── SseService                    (Pushes correlated incidents in real time via SSE)
-  └── AiInvestigationClientService  (Calls FastAPI Groq Multi-LLM + Falsifier pipeline)
-        │
-        ▼ (HTTP/1.1 JSON)
-[Python FastAPI ML & AI Service — :8001]
-  ├── /ml/score                     (8-feature scikit-learn Isolation Forest anomaly scorer)
-  ├── /ai/investigate               (Boost & Teamwork modes with 4-key Groq routing + fallback)
-  ├── /ai/test-falsifier            (Demonstrates deterministic falsifier catching hallucination)
-  └── 4 Plain-Code Falsifiers       (Citation, Temporal Causality, Claim-vs-Evidence, Risk Recompute)
-        │
-        ▼
-[MySQL 8.0 — CAID_db]
-  └── 9 Tables (raw_logs, normalized_events, entity_aliases, asset_registry,
-                known_changes, incidents, case_files, pitfall_registry, response_actions)
-```
-
----
-
-## Repository Structure
+## How it works
 
 ```text
-CAID_BACKEND_AIML/
-├── backend/                        # Spring Boot 4.2.1 (Java 17) Maven project
-│   ├── pom.xml
-│   ├── mvnw / mvnw.cmd
-│   └── src/main/
-│       ├── java/com/example/CAID/
-│       │   ├── CaidApplication.java
-│       │   ├── config/             # CorsConfig, RestClientConfig (HTTP/1.1), DataInitializer
-│       │   ├── controller/         # Ingest, Incident, Stream (SSE), Visibility, Simulation
-│       │   ├── entity/             # 9 JPA entities
-│       │   ├── exception/          # GlobalExceptionHandler
-│       │   ├── repository/         # 9 Spring Data JPA repositories
-│       │   └── service/            # Normalization, Detection, Correlation, AI Client, SSE
-│       └── resources/
-│           ├── application.properties          # Env-placeholder config (safe to commit)
-│           └── application-local.properties    # Gitignored local DB/SMTP overrides
-├── ml-ai-service/                  # Python FastAPI ML & Multi-LLM service
-│   ├── requirements.txt
-│   ├── app/
-│   │   ├── main.py                 # FastAPI endpoints (/health, /ml/score, /ai/investigate, /ai/test-falsifier)
-│   │   ├── models.py               # Pydantic request/response schemas
-│   │   ├── ml_scorer.py            # 8-feature IsolationForest anomaly scorer
-│   │   ├── sanitizer.py            # Prompt-injection sanitizer (<untrusted_log_data>)
-│   │   ├── falsifiers.py           # 4 deterministic plain-code Falsifiers
-│   │   └── groq_orchestrator.py    # Boost & Teamwork Groq orchestrator + template fallback
-│   └── tests/                      # Unit tests for ML scorer, sanitizer, and falsifiers
-├── db/
-│   ├── schema.sql                  # MySQL 8.0 DDL (9 tables)
-│   └── seed.sql                    # Initial entity aliases, assets, known changes, pitfalls
-├── simulator/
-│   ├── generate_and_replay.py      # Generates normal noise + multi-stage Hero + decoy scenarios
-│   └── evaluate_public_datasets.py # Evaluates correlation + ablation + falsifier gates
-├── .env.example                    # Template for Groq Multi-AI keys, DB, and Admin seeding
-├── .gitignore
-├── CAID.md                         # Workspace paths & architecture reference
-└── CAID_PS01_Blueprint.pdf
+Windows / AWS / other logs
+        |
+        v
+Spring Boot backend :8080
+  read format -> match rules -> score behaviour -> link events -> risk score
+        |                            |                               |
+        |                            v                               v
+        |                 FastAPI service :8001              live updates (SSE)
+        |                   Isolation Forest                          |
+        |                   Groq models + 5 Falsifiers                v
+        v                                                    React dashboard :5173
+MySQL (9 tables)
 ```
 
----
+### The five Falsifiers
 
-## Prerequisites
+| Check | Question it answers |
+|---|---|
+| 1. Citation | Do the cited events exist, and do they belong to this incident? |
+| 2. Time order | Does the claimed order match the event times? |
+| 3. Claim vs evidence | Is there proof that data really left? |
+| 4. Risk score | Does the score match the formula? |
+| 5. Claim by claim | Does every sentence match the accounts, addresses, techniques, amounts and times in the evidence? |
 
-- **Java 17** (`JAVA_HOME` pointing to JDK 17; Spring Boot `4.2.1` via included Maven wrapper `mvnw.cmd` / `mvnw`)
-- **Python 3.10+** (`pip install -r ml-ai-service/requirements.txt`)
-- **MySQL 8.0+** running on `localhost:3306`
-- *(Optional)* **Groq API key(s)** for live LLM investigation (if omitted, the service automatically falls back to deterministic template-based investigation)
+### Risk score
 
----
+| Part | Most points |
+|---|---|
+| How serious the events are | 30 |
+| Closeness to critical systems | 25 |
+| How far the attack progressed | 30 |
+| Unusual behaviour (ML) | 15 |
 
-## Configuration & Environment Setup
+Missing log sources lower the score, but they never hide an incident.
 
-### 1. Environment Variables (`.env`)
+## Results
 
-Copy `.env.example` to `.env` in the repo root and fill in your credentials:
+We wrote the first round of cases, fixed what it showed, froze the code, then wrote and ran a second round once.
 
-```bash
-cp .env.example .env
+| Test | Round 1 | Round 2, new cases |
+|---|---|---|
+| Attacks found | 23 of 30 | **25 of 30** |
+| False alarms on harmless cases | 6 of 30 | **0 of 30** |
+| False AI claims caught | 11 of 20 | **18 of 20** |
+| True AI claims wrongly rejected | 2 of 20 | **0 of 20** |
+
+- **Aliases matter:** when one person used 4 account names, the whole attack was joined in 10 of 10 cases with alias matching and 0 of 10 without.
+- **Rules and ML find different attacks:** on 30 quiet data thefts written to avoid the rules, rules found 0 and ML found 26, with 2 false incidents in the first run. On a real recording of Windows password theft, the rules found the attack and ML did not.
+- **Real attack recordings:** both Windows password theft recordings and the AWS policy deletion recording raise incidents. The Golden SAML recording does not.
+
+These are our own test cases, not a measure of real-world accuracy. Full results are in `simulator/data/phase4_round1_results.json` and `phase4_round2_results.json`.
+
+### Known limits
+
+- No rules yet for web shells, startup registry keys, DCOM, browser password theft or Microsoft 365 logs.
+- Attacks with gaps longer than 60 minutes can be split into several incidents.
+- ML needs 24 hours of history for a user before it can call anything new.
+- The AI Challenger's comments are shown but not checked by the Falsifiers.
+- Aliases are kept in a table by hand. There is one shared API key and no user login.
+
+## Set up
+
+You need **Java 17**, **Python 3.11 or newer**, **MySQL 8** and, for AI reports, free [Groq](https://console.groq.com) API keys. The commands are for Windows PowerShell and start from the repository folder.
+
+### 1. Settings
+
+```powershell
+Copy-Item .env.example .env
 ```
 
-Key variables supported:
-- **4-Key Multi-AI Groq Configuration** (supports separate keys per role + shared fallback on `429` rate limits, or a single `GROQ_API_KEY`):
-  - `AI_ROUTER_API_KEY`, `AI_ROUTER_MODEL` (e.g., `openai/gpt-oss-20b`)
-  - `AI_INVESTIGATOR_API_KEY`, `AI_INVESTIGATOR_MODEL` (e.g., `openai/gpt-oss-120b`)
-  - `AI_CHALLENGER_API_KEY`, `AI_CHALLENGER_MODEL` (e.g., `qwen/qwen3-32b`)
-  - `AI_GUARD_API_KEY`, `AI_GUARD_MODEL` (e.g., `meta-llama/llama-guard-4-12b`)
-  - `AI_FALLBACK_API_KEY`
-  - `GROQ_API_KEY`
-- **Database & Mail:** `DB_USERNAME`, `DB_PASSWORD`, `MAIL_USERNAME`, `MAIL_PASSWORD`
-- **Admin Seeding:** `ADMIN_SEED_ENABLED`, `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`
+In `.env`, fill in:
 
-### 2. Spring Boot Local Properties
+- `CAID_API_KEY`: any long random text
+- `GROQ_API_KEY`: one key for every AI role, or use the separate `AI_..._API_KEY` settings. Leave them empty to run without AI.
 
-`backend/src/main/resources/application.properties` imports `optional:classpath:application-local.properties` and contains **no hardcoded secrets**.
-For local runs without setting shell env vars, create a gitignored `backend/src/main/resources/application-local.properties`:
+Then create `backend/src/main/resources/application-local.properties`:
 
 ```properties
 spring.datasource.username=root
 spring.datasource.password=YOUR_MYSQL_PASSWORD
+caid.api-key=THE_SAME_CAID_API_KEY
 ```
 
-### 3. Database Initialization
+Git ignores both files. Never commit them.
 
-`spring.datasource.url` includes `createDatabaseIfNotExist=true` and `spring.jpa.hibernate.ddl-auto=update`. You can also initialize/seed manually:
+### 2. ML and AI service
 
-```bash
-mysql -u root -p < db/schema.sql
-mysql -u root -p CAID_db < db/seed.sql
-```
-
----
-
-## Running the Services
-
-### 1. Start the Python ML & AI Service (`:8001`)
-
-```bash
+```powershell
 cd ml-ai-service
 pip install -r requirements.txt
-python -m uvicorn app.main:app --host 0.0.0.0 --port 8001
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
 ```
 
-Verify health: `GET http://localhost:8001/health`
+### 3. Backend
 
-### 2. Start the Spring Boot Backend (`:8080`)
-
-On Windows PowerShell (ensure `JAVA_HOME` points to JDK 17):
-
-```powershell
-$env:JAVA_HOME = "C:\Program Files\Microsoft\jdk-17.0.21.103-hotspot"
-cd backend
-.\mvnw.cmd clean spring-boot:run
-```
-
-On macOS/Linux:
-
-```bash
-cd backend
-./mvnw clean spring-boot:run
-```
-
-### 3. Run Simulator / Replay Scenarios
-
-With both services running, trigger the Hero multi-stage attack scenario via API or Python script:
-
-```bash
-# Via API
-curl -X POST http://localhost:8080/api/simulate/hero
-
-# Or via simulator script
-python simulator/generate_and_replay.py
-```
-
----
-
-> **API key:** every backend request needs an `X-API-Key` header. See [LIVE_DATA_GUIDE.md](LIVE_DATA_GUIDE.md) for the key, real recordings and live Windows logs.
-
-## API Reference
-
-### Spring Boot Backend (`http://localhost:8080`)
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `POST` | `/api/ingest/batch` | Ingest a batch of raw heterogeneous logs for normalization, ML scoring, and correlation |
-| `POST` | `/api/simulate/hero` | Replay simulated normal noise + multi-stage Hero attack + benign decoy |
-| `GET` | `/api/incidents` | List all correlated incidents sorted by risk score |
-| `GET` | `/api/incidents/{id}` | Get incident details, correlated ECS events, and AI case file |
-| `POST` | `/api/incidents/{id}/approve-action` | Approve a recommended defensive containment action |
-| `POST` | `/api/incidents/{id}/mark-false-positive` | Mark incident as false positive and log to `pitfall_registry` |
-| `POST` | `/api/incidents/{id}/simulate-falsifier` | Run Falsifier check against a synthetic unsupported exfiltration claim |
-| `GET` | `/api/visibility` | Return connected vs. missing log source telemetry coverage |
-| `GET` | `/api/metrics` | Return total raw logs, suspicious triggers, incidents, and compression ratio |
-| `GET` | `/api/stream/incidents` | Server-Sent Events (SSE) stream of newly correlated incidents |
-
-### FastAPI ML & AI Service (`http://localhost:8001`)
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/health` | Service status, Groq key detection, Isolation Forest readiness |
-| `POST` | `/ml/score` | Score normalized events with the 8-feature Isolation Forest model |
-| `POST` | `/ai/investigate` | Run Boost/Teamwork Groq Multi-LLM investigation + 4 Plain-Code Falsifiers |
-| `POST` | `/ai/test-falsifier` | Demonstrate plain-code falsifiers catching fabricated citations & unsupported claims |
-
----
-
-## Testing & Verification
-
-### Python Unit Tests (ML Scorer, Sanitizer, Falsifiers)
-
-```bash
-python -m unittest discover -s ml-ai-service/tests -v
-```
-
-### Public Dataset & Ablation Evaluation
-
-```bash
-python simulator/evaluate_public_datasets.py
-```
-
-### Spring Boot Compile Check
+In a second terminal:
 
 ```powershell
 cd backend
-.\mvnw.cmd test-compile
+.\mvnw.cmd spring-boot:run
 ```
+
+The first start creates the `CAID_db` database, its tables and the demo accounts. `db/schema.sql` and `db/seed.sql` are for reference.
+
+### 4. Dashboard
+
+Follow the [CAID_FRONTEND README](https://github.com/Dev-Aryan-coder/CAID_FRONTEND#set-up), open http://localhost:5173 and click **Replay Attack Live**. The score climbs from 57 to 83 as the attack unfolds.
+
+Free Groq keys allow about 100 requests per model per day, which is roughly 10 replays.
+
+## Send data
+
+Replay a real attack recording, or collect live events from a Windows PC. [LIVE_DATA_GUIDE.md](LIVE_DATA_GUIDE.md) explains both.
+
+```powershell
+python simulator/replay_recording.py windows2 --fast --as-live
+```
+
+The recordings are too large for Git. Download them from [OTRF Security-Datasets](https://github.com/OTRF/Security-Datasets) (MIT) and [Splunk Attack Data](https://github.com/splunk/attack_data) (Apache 2.0), and place the unpacked files here:
+
+```text
+simulator/data/public/otrf_lsass/metasploit_logonpasswords_lsass_memory_dump.json
+simulator/data/public/otrf_lsass_procdump/metasploit_procdump_lsass_memory_dump.json
+simulator/data/public/splunk_cloudtrail/aws_iam_delete_policy.json
+```
+
+## API
+
+Every backend request needs an `X-API-Key` header. If no key is set, the backend accepts requests from its own computer only.
+
+| Method | Address | Purpose |
+|---|---|---|
+| POST | `/api/ingest/batch` | Send logs: `{"logs": [...]}` |
+| GET | `/api/incidents` | List incidents, highest risk first |
+| GET | `/api/incidents/{id}` | Events, score parts, AI report and actions |
+| POST | `/api/incidents/{id}/approve-action` | Approve or reject an action |
+| POST | `/api/incidents/{id}/mark-false-positive` | Dismiss an incident and treat its events as normal |
+| POST | `/api/incidents/{id}/simulate-falsifier` | Test the Falsifiers with a fake claim, saving nothing |
+| GET | `/api/stream/incidents` | Live updates |
+| GET | `/api/visibility`, `/api/metrics` | Connected log sources and totals |
+| POST | `/api/simulate/live` | Replay the demo attack step by step |
+| POST | `/api/simulate/hero` | Send the demo attack at once |
+
+The ML service on port 8001 has no key, so keep it on your own computer.
+
+## Test
+
+```powershell
+python -m unittest discover -s ml-ai-service/tests
+python simulator/evaluate_round2.py claims
+```
+
+The detection tests store incidents, so run them against a separate test database:
+
+```powershell
+python simulator/check_real_log_rules.py 8080
+python simulator/evaluate_round2.py detect --url http://localhost:8080
+python simulator/compare_detection.py --seed 5
+```
+
+## Folders
+
+| Folder | Contents |
+|---|---|
+| `backend/` | Spring Boot backend. Rules are in `src/main/resources/detection-rules.json` |
+| `ml-ai-service/` | ML model, Groq investigation and Falsifiers |
+| `simulator/` | Demo data, recording replay and evaluation scripts |
+| `collector/` | Live event collector for Windows |
+| `db/` | Database schema and demo data for reference |
+
+`CAID_PS01_Blueprint.pdf` is the original plan. Where it differs, this README is correct.

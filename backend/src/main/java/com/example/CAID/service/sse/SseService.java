@@ -26,10 +26,14 @@ public class SseService {
     }
 
     public void broadcastIncident(Object payload) {
+        broadcast("incident", payload);
+    }
+
+    public void broadcast(String name, Object payload) {
         for (SseEmitter emitter : emitters) {
             try {
-                emitter.send(SseEmitter.event().name("incident").data(payload));
-            } catch (IOException e) {
+                emitter.send(SseEmitter.event().name(name).data(payload));
+            } catch (IOException | IllegalStateException e) {
                 emitters.remove(emitter);
             }
         }

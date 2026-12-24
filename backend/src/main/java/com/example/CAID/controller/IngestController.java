@@ -27,7 +27,10 @@ public class IngestController {
 
     @PostMapping("/batch")
     public Map<String, Object> ingestBatch(@RequestBody IngestBatchRequest req) {
-        List<Map<String, Object>> logs = req.getLogs() != null ? req.getLogs() : List.of();
+        return ingest(req.getLogs() != null ? req.getLogs() : List.of(), true);
+    }
+
+    Map<String, Object> ingest(List<Map<String, Object>> logs, boolean investigate) {
         List<RawLog> rawToSave = new ArrayList<>();
         List<NormalizedEvent> normalized = new ArrayList<>();
 
@@ -47,7 +50,7 @@ public class IngestController {
         });
         rawLogRepo.saveAll(rawToSave);
         detector.applyRulesAndMl(normalized);
-        List<Incident> incidents = correlator.correlateBatch(normalized);
+        List<Incident> incidents = correlator.correlateBatch(normalized, investigate);
 
         return Map.of(
                 "ingested", rawToSave.size(),

@@ -6,6 +6,7 @@ import com.example.CAID.entity.*;
 import com.example.CAID.repository.*;
 import com.example.CAID.service.ai.AiInvestigationClientService;
 import com.example.CAID.service.correlation.CorrelationEngineService;
+import com.example.CAID.service.correlation.RiskScore;
 import com.example.CAID.service.sse.SseService;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
@@ -65,6 +66,7 @@ public class IncidentController {
 
         Map<String, Object> res = new LinkedHashMap<>();
         res.put("incident", toSnakeIncident(inc));
+        res.put("score_breakdown", RiskScore.of(events, inc.getBlastRadiusHops(), inc.getVisibilityScore()).explain());
         res.put("events", events.stream().map(this::toSnakeEvent).toList());
         res.put("contextTrailEvents", trailEvents.stream().map(this::toSnakeEvent).toList());
         res.put("caseFile", cf != null ? toSnakeCaseFile(cf) : null);
@@ -136,6 +138,7 @@ public class IncidentController {
         m.put("visibility_score", inc.getVisibilityScore());
         m.put("mode", inc.getMode());
         m.put("event_count", inc.getEventCount());
+        m.put("created_at", inc.getCreatedAt());
         return m;
     }
 

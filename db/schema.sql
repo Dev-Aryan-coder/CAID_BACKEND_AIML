@@ -35,6 +35,8 @@ CREATE TABLE IF NOT EXISTS normalized_events (
     metrics_json JSON NULL,
     suppressed_by_change VARCHAR(64) NULL,
     incident_id VARCHAR(64) NULL,
+    rule_name VARCHAR(160) NULL,
+    tactic VARCHAR(32) NULL,
     INDEX idx_norm_entity_time (resolved_entity_id, timestamp),
     INDEX idx_norm_ip_time (source_ip, timestamp),
     INDEX idx_norm_incident (incident_id),

@@ -29,3 +29,6 @@ simulator/data/public/
 
 # Collector bookmark
 collector/collector_state.json
+
+# Local backups
+backup_*.zip
