@@ -196,7 +196,14 @@ public class AiInvestigationClientService {
             evPayload.add(m);
         }
 
-        List<Map<String, Object>> pitfalls = pitfallRepo.findTop10ByOrderByCreatedAtDesc().stream()
+        // Only notes about the people and addresses in this incident. Notes about others mislead the AI.
+        Set<String> involved = new LinkedHashSet<>();
+        if (incident.getPrimaryEntityId() != null) involved.add(incident.getPrimaryEntityId());
+        for (NormalizedEvent ev : events) {
+            if (ev.getResolvedEntityId() != null) involved.add(ev.getResolvedEntityId());
+            if (ev.getSourceIp() != null) involved.add(ev.getSourceIp());
+        }
+        List<Map<String, Object>> pitfalls = pitfallRepo.findRecentAbout(involved).stream()
                 .map(p -> Map.<String, Object>of(
                         "pitfall_id", p.getPitfallId(),
                         "pattern_signature", p.getPatternSignature(),
