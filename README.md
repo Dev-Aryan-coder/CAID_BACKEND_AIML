@@ -76,7 +76,7 @@ CAID_BACKEND_AIML/
 ├── .env.example                    # Template for Groq Multi-AI keys, DB, and Admin seeding
 ├── .gitignore
 ├── CAID.md                         # Workspace paths & architecture reference
-└── CyberTrace_AI_PS01_Blueprint.pdf
+└── CAID_PS01_Blueprint.pdf
 ```
 
 ---
@@ -174,6 +174,8 @@ python simulator/generate_and_replay.py
 ```
 
 ---
+
+> **API key:** every backend request needs an `X-API-Key` header. See [LIVE_DATA_GUIDE.md](LIVE_DATA_GUIDE.md) for the key, real recordings and live Windows logs.
 
 ## API Reference
 

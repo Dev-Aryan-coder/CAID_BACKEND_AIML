@@ -33,7 +33,8 @@ public class AiInvestigationClientService {
     private String mailUsername;
 
     @SuppressWarnings("unchecked")
-    public void investigateAndPersist(Incident incident, List<NormalizedEvent> clusterEvents, List<String> missingSources) {
+    public void investigateAndPersist(Incident incident, List<NormalizedEvent> clusterEvents,
+                                      List<String> missingSources, boolean becameCritical) {
         Map<String, Object> req = buildInvestigatePayload(incident, clusterEvents, missingSources);
         try {
             Map<String, Object> res = mlAiRestClient.post()
@@ -43,7 +44,7 @@ public class AiInvestigationClientService {
                     .retrieve()
                     .body(new ParameterizedTypeReference<>() {});
 
-            if (res == null) return;
+            if (res == null) throw new IllegalStateException("empty response");
 
             CaseFile cf = CaseFile.builder()
                     .incidentId(incident.getIncidentId())
@@ -61,42 +62,100 @@ public class AiInvestigationClientService {
                     .build();
             caseFileRepo.save(cf);
 
-            if (actionRepo.findByIncidentId(incident.getIncidentId()).isEmpty()
-                    && res.get("recommended_actions") instanceof List<?> recList) {
-                List<ResponseAction> toSave = new ArrayList<>();
+            if (res.get("recommended_actions") instanceof List<?> recList) {
                 for (Object item : recList) {
                     if (item instanceof Map<?, ?> m) {
-                        toSave.add(ResponseAction.builder()
-                                .actionId("ACT-" + UUID.randomUUID().toString().substring(0, 8))
-                                .incidentId(incident.getIncidentId())
-                                .actionType(str(m.get("action_type"), "REVOKE_SESSIONS"))
-                                .target(str(m.get("target"), incident.getPrimaryEntityId()))
-                                .rationale(str(m.get("rationale"), "Recommended containment"))
-                                .approvalStatus("PENDING")
-                                .build());
+                        addActionIfNew(incident.getIncidentId(),
+                                str(m.get("action_type"), "REVOKE_SESSIONS"),
+                                str(m.get("target"), incident.getPrimaryEntityId()),
+                                str(m.get("rationale"), "Recommended containment"));
                     }
                 }
-                actionRepo.saveAll(toSave);
             }
 
-            if ("CRITICAL".equalsIgnoreCase(incident.getSeverity())) {
+            if (becameCritical) {
                 sendCriticalEmailAlert(incident, cf.getTemplateFallbackText());
             }
         } catch (Exception ex) {
             log.warn("AI service /ai/investigate unavailable: {}", ex.getMessage());
+            String summary = offlineSummary(incident, clusterEvents);
             CaseFile fallback = CaseFile.builder()
                     .incidentId(incident.getIncidentId())
                     .mode(incident.getMode())
-                    .falsifierResultsJson("{\"overall_passed\":true,\"checks\":[]}")
-                    .finalReportJson("{\"executive_summary\":\"Deterministic fallback active (ML/AI service offline).\"}")
-                    .templateFallbackText("Incident " + incident.getIncidentId() + " (" + incident.getSeverity() + ") for " + incident.getPrimaryEntityId())
+                    .routerJson("{\"answer_source\":\"offline\"}")
+                    .falsifierResultsJson("{\"status\":\"NOT_RUN\",\"overall_passed\":false,\"checks\":[]}")
+                    .finalReportJson(toJson(Map.of("executive_summary", summary)))
+                    .templateFallbackText(summary)
                     .usedFallback(true)
                     .updatedAt(Instant.now())
                     .build();
             caseFileRepo.save(fallback);
+            addOfflineActions(incident, clusterEvents);
+            if (becameCritical) sendCriticalEmailAlert(incident, summary);
         }
     }
 
+    /** Moves containment actions when one incident is folded into another, keeping analyst decisions. */
+    public void moveActions(String fromIncidentId, String toIncidentId) {
+        List<ResponseAction> kept = new ArrayList<>(actionRepo.findByIncidentId(toIncidentId));
+        for (ResponseAction a : actionRepo.findByIncidentId(fromIncidentId)) {
+            boolean duplicate = kept.stream().anyMatch(k ->
+                    k.getActionType().equals(a.getActionType()) && k.getTarget().equals(a.getTarget()));
+            if (duplicate && "PENDING".equals(a.getApprovalStatus())) continue;
+            a.setIncidentId(toIncidentId);
+            kept.add(actionRepo.save(a));
+        }
+    }
+
+    private void addActionIfNew(String incidentId, String type, String target, String rationale) {
+        boolean known = actionRepo.findByIncidentId(incidentId).stream()
+                .anyMatch(a -> a.getActionType().equals(type) && a.getTarget().equals(target));
+        if (known) return;
+        actionRepo.save(ResponseAction.builder()
+                .actionId("ACT-" + UUID.randomUUID().toString().substring(0, 8))
+                .incidentId(incidentId)
+                .actionType(type)
+                .target(target)
+                .rationale(rationale)
+                .approvalStatus("PENDING")
+                .build());
+    }
+
+    /** Same playbook as the Python service, so containment advice still appears when that service is down. */
+    private void addOfflineActions(Incident incident, List<NormalizedEvent> events) {
+        String id = incident.getIncidentId();
+        for (NormalizedEvent ev : events) {
+            switch (ev.getKillChainStage()) {
+                case "initial_access" -> addActionIfNew(id, "REVOKE_SESSIONS", ev.getResolvedEntityId(),
+                        "Invalidate active SSO/OAuth tokens and enforce MFA step-up");
+                case "execution" -> addActionIfNew(id, "ISOLATE_HOST", ev.getTargetAssetId(),
+                        "Quarantine endpoint host from internal lateral network");
+                case "privilege_escalation" -> addActionIfNew(id, "DISABLE_IAM_ROLE", ev.getResolvedEntityId(),
+                        "Detach elevated IAM policy / suspend privileged account");
+                case "lateral_movement" -> addActionIfNew(id, "BLOCK_INTERNAL_PIVOT", ev.getTargetAssetId(),
+                        "Restrict East-West RDP/SSH/WinRM access from source host");
+                case "exfiltration" -> addActionIfNew(id, "BLOCK_EGRESS_IP",
+                        ev.getSourceIp() != null ? ev.getSourceIp() : ev.getTargetAssetId(),
+                        "Block suspicious external IP at perimeter firewall & lock DB export");
+                default -> { }
+            }
+        }
+    }
+
+    private String offlineSummary(Incident incident, List<NormalizedEvent> events) {
+        StringBuilder sb = new StringBuilder("AI service offline. Rule-based summary: ")
+                .append(events.size()).append(" linked events for ").append(incident.getPrimaryEntityId())
+                .append(", risk ").append(incident.getRiskScore()).append("/100. Timeline: ");
+        for (int i = 0; i < events.size(); i++) {
+            NormalizedEvent ev = events.get(i);
+            if (i > 0) sb.append(" | ");
+            sb.append(ev.getTimestamp()).append(' ').append(ev.getAction())
+                    .append(" on ").append(ev.getTargetAssetId()).append(" [").append(ev.getEventId()).append(']');
+        }
+        return sb.toString();
+    }
+
+    /** Runs the falsifiers on a deliberately false claim. Nothing is saved, so the real report is untouched. */
     public Map<String, Object> simulateFalsifierCatch(Incident incident, List<NormalizedEvent> clusterEvents) {
         Map<String, Object> req = buildInvestigatePayload(incident, clusterEvents, List.of());
         String jsonBody;
@@ -112,14 +171,6 @@ public class AiInvestigationClientService {
                 .retrieve()
                 .body(new ParameterizedTypeReference<>() {});
 
-        if (res != null) {
-            caseFileRepo.findById(incident.getIncidentId()).ifPresent(cf -> {
-                cf.setFalsifierResultsJson(toJson(res.get("falsifier_audit")));
-                cf.setFinalReportJson(toJson(res.get("corrected_report")));
-                cf.setUpdatedAt(Instant.now());
-                caseFileRepo.save(cf);
-            });
-        }
         return res != null ? res : Map.of();
     }
 

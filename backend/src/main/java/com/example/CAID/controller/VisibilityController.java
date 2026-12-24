@@ -1,6 +1,7 @@
 package com.example.CAID.controller;
 
 import com.example.CAID.repository.*;
+import com.example.CAID.service.correlation.CorrelationEngineService;
 import com.example.CAID.service.normalization.VisibilityService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,7 +30,7 @@ public class VisibilityController {
     public Map<String, Object> getMetrics() {
         long rawCount = rawLogRepo.count();
         long triggers = eventRepo.countByRuleScoreGreaterThanEqualOrMlAnomalyScoreGreaterThanEqual(0.35, 0.65);
-        long incidents = incidentRepo.count();
+        long incidents = incidentRepo.countByStatusNot(CorrelationEngineService.MERGED);
         long suppressed = eventRepo.countBySuppressedByChangeIsNotNull();
         long pitfalls = pitfallRepo.count();
         return Map.of(

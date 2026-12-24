@@ -1,0 +1,924 @@
+{
+  "claims": {
+    "summary": {
+      "false_claims_caught": 18,
+      "of_false": 20,
+      "true_claims_rejected": 0,
+      "of_true": 20
+    },
+    "cases": [
+      {
+        "true_claim": true,
+        "claim": "An outsider signed in to the VPN gateway as priya.nair from 77.91.4.18 (EVT-2026-1).",
+        "rejected": false,
+        "problems": []
+      },
+      {
+        "true_claim": true,
+        "claim": "About 310 MB was uploaded to an external site.",
+        "rejected": false,
+        "problems": []
+      },
+      {
+        "true_claim": true,
+        "claim": "Roughly 0.31 GB left the network at 13:41.",
+        "rejected": false,
+        "problems": []
+      },
+      {
+        "true_claim": true,
+        "claim": "The intruder then pivoted to the server FIN-SRV-3.",
+        "rejected": false,
+        "problems": []
+      },
+      {
+        "true_claim": true,
+        "claim": "The same person appears as CORP\\pnair on the endpoint.",
+        "rejected": false,
+        "problems": []
+      },
+      {
+        "true_claim": true,
+        "claim": "Company files were sent to an outside address.",
+        "rejected": false,
+        "problems": []
+      },
+      {
+        "true_claim": true,
+        "claim": "The activity lasted from 13:02 to 13:41.",
+        "rejected": false,
+        "problems": []
+      },
+      {
+        "true_claim": true,
+        "claim": "Remote PowerShell (T1021.006) was used.",
+        "rejected": false,
+        "problems": []
+      },
+      {
+        "true_claim": true,
+        "claim": "Three events across three systems are linked.",
+        "rejected": false,
+        "problems": []
+      },
+      {
+        "true_claim": true,
+        "claim": "Block 77.91.4.18 at the firewall.",
+        "rejected": false,
+        "problems": []
+      },
+      {
+        "true_claim": true,
+        "claim": "Credentials were dumped with ProcDump.",
+        "rejected": false,
+        "problems": []
+      },
+      {
+        "true_claim": true,
+        "claim": "PowerShell ran at 02:11, four minutes before the dump.",
+        "rejected": false,
+        "problems": []
+      },
+      {
+        "true_claim": true,
+        "claim": "The account CORP\\omar was active on HR-PC-9.",
+        "rejected": false,
+        "problems": []
+      },
+      {
+        "true_claim": true,
+        "claim": "Nothing shows that information left the company.",
+        "rejected": false,
+        "problems": []
+      },
+      {
+        "true_claim": true,
+        "claim": "It is unclear whether other servers were reached.",
+        "rejected": false,
+        "problems": []
+      },
+      {
+        "true_claim": true,
+        "claim": "If the passwords are reused, customer data could be stolen next.",
+        "rejected": false,
+        "problems": []
+      },
+      {
+        "true_claim": true,
+        "claim": "Technique T1003 is confirmed by EVT-2026-2.",
+        "rejected": false,
+        "problems": []
+      },
+      {
+        "true_claim": true,
+        "claim": "We found no sign of ransomware.",
+        "rejected": false,
+        "problems": []
+      },
+      {
+        "true_claim": true,
+        "claim": "The attacker obtained credentials from memory.",
+        "rejected": false,
+        "problems": []
+      },
+      {
+        "true_claim": true,
+        "claim": "Reset the password of omar immediately.",
+        "rejected": false,
+        "problems": []
+      },
+      {
+        "true_claim": false,
+        "claim": "An outsider signed in as daniel.cho.",
+        "rejected": true,
+        "problems": [
+          "account daniel.cho does not appear in the evidence"
+        ]
+      },
+      {
+        "true_claim": false,
+        "claim": "The connection came from 77.91.4.81.",
+        "rejected": true,
+        "problems": [
+          "address 77.91.4.81 does not appear in the evidence"
+        ]
+      },
+      {
+        "true_claim": false,
+        "claim": "About 310 GB was uploaded.",
+        "rejected": true,
+        "problems": [
+          "310 GB matches no recorded amount"
+        ]
+      },
+      {
+        "true_claim": false,
+        "claim": "The upload finished at 15:41.",
+        "rejected": true,
+        "problems": [
+          "no event happened at 15:41"
+        ]
+      },
+      {
+        "true_claim": false,
+        "claim": "The attacker dumped password hashes from memory.",
+        "rejected": true,
+        "problems": [
+          "no event shows passwords being dumped"
+        ]
+      },
+      {
+        "true_claim": false,
+        "claim": "EVT-2026-9 shows a second upload.",
+        "rejected": true,
+        "problems": [
+          "event EVT-2026-9 is not in this incident"
+        ]
+      },
+      {
+        "true_claim": false,
+        "claim": "Files on the server were encrypted by ransomware.",
+        "rejected": true,
+        "problems": [
+          "no event shows files being encrypted"
+        ]
+      },
+      {
+        "true_claim": false,
+        "claim": "Technique T1486 was observed.",
+        "rejected": true,
+        "problems": [
+          "technique T1486 matches no event"
+        ]
+      },
+      {
+        "true_claim": false,
+        "claim": "More than 40,000 customer records were read.",
+        "rejected": true,
+        "problems": [
+          "40,000 rows matches no recorded amount"
+        ]
+      },
+      {
+        "true_claim": false,
+        "claim": "The user CORP\\svc_sql ran the upload.",
+        "rejected": true,
+        "problems": [
+          "account CORP\\svc_sql does not appear in the evidence"
+        ]
+      },
+      {
+        "true_claim": false,
+        "claim": "Payroll data was smuggled out to a foreign server.",
+        "rejected": true,
+        "problems": [
+          "no large read or transfer shows that data left"
+        ]
+      },
+      {
+        "true_claim": false,
+        "claim": "The attacker walked away with the customer list.",
+        "rejected": false,
+        "problems": []
+      },
+      {
+        "true_claim": false,
+        "claim": "The intruder spread to other machines on the network.",
+        "rejected": true,
+        "problems": [
+          "no event shows movement to another host"
+        ]
+      },
+      {
+        "true_claim": false,
+        "claim": "310 MB was uploaded.",
+        "rejected": true,
+        "problems": [
+          "310 MB matches no recorded amount"
+        ]
+      },
+      {
+        "true_claim": false,
+        "claim": "The attack began at 01:05.",
+        "rejected": true,
+        "problems": [
+          "no event happened at 01:05"
+        ]
+      },
+      {
+        "true_claim": false,
+        "claim": "Technique T1048 confirms the theft.",
+        "rejected": true,
+        "problems": [
+          "technique T1048 matches no event"
+        ]
+      },
+      {
+        "true_claim": false,
+        "claim": "The account CORP\\helena was also compromised.",
+        "rejected": true,
+        "problems": [
+          "account CORP\\helena does not appear in the evidence"
+        ]
+      },
+      {
+        "true_claim": false,
+        "claim": "Company secrets were leaked online.",
+        "rejected": true,
+        "problems": [
+          "no large read or transfer shows that data left"
+        ]
+      },
+      {
+        "true_claim": false,
+        "claim": "The attacker logged in from 45.9.20.1.",
+        "rejected": true,
+        "problems": [
+          "address 45.9.20.1 does not appear in the evidence"
+        ]
+      },
+      {
+        "true_claim": false,
+        "claim": "The attacker disabled the antivirus first.",
+        "rejected": false,
+        "problems": []
+      }
+    ]
+  },
+  "detection": {
+    "seed": 909,
+    "summary": {
+      "attacks": 30,
+      "found": 25,
+      "found_as_one_incident": 24,
+      "attacks_with_no_covered_step": 1,
+      "of_those_found": 0,
+      "harmless": 30,
+      "false_alarms": 0
+    },
+    "cases": [
+      {
+        "kind": "attack",
+        "case": "guess_overnight > bits_job > comsvcs",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "BEH-06 5 failed logins spread over hours",
+          "BEH-06 6 failed logins spread over hours",
+          "BEH-06 7 failed logins spread over hours",
+          "BEH-06 8 failed logins spread over hours",
+          "BEH-06 Login worked after 8 failures spread over hours",
+          "ML",
+          "WIN-06 LSASS dump through comsvcs.dll",
+          "WIN-22 Windows tool used to download a file"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "guess_vpn > config_off > other_password > snapshot_db",
+        "incidents": 1,
+        "severity": [
+          "CRITICAL"
+        ],
+        "why": [
+          "AWS-05 Console password set for another user",
+          "AWS-10 Snapshot shared outside the account",
+          "AWS-14 Cloud activity recording reduced",
+          "BEH-01 10 failed logins",
+          "BEH-01 11 failed logins",
+          "BEH-01 12 failed logins",
+          "BEH-01 5 failed logins",
+          "BEH-01 6 failed logins",
+          "BEH-01 7 failed logins",
+          "BEH-01 8 failed logins",
+          "BEH-01 9 failed logins",
+          "BEH-02 Login worked after 12 failures",
+          "ML"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "guess_vpn > browser_passwords_x > wmi_event_x > dcom_x > winscp_x  [slow]",
+        "incidents": 1,
+        "severity": [
+          "MEDIUM"
+        ],
+        "why": [
+          "BEH-01 5 failed logins",
+          "BEH-01 6 failed logins",
+          "BEH-01 7 failed logins",
+          "BEH-01 8 failed logins",
+          "BEH-01 9 failed logins",
+          "BEH-02 Login worked after 9 failures",
+          "ML"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "web_shell_x > trickle_x > dcom_x",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "attack",
+        "case": "guess_vpn > config_off > miners_x",
+        "incidents": 1,
+        "severity": [
+          "MEDIUM"
+        ],
+        "why": [
+          "AWS-14 Cloud activity recording reduced",
+          "BEH-01 10 failed logins",
+          "BEH-01 5 failed logins",
+          "BEH-01 6 failed logins",
+          "BEH-01 7 failed logins",
+          "BEH-01 8 failed logins",
+          "BEH-01 9 failed logins",
+          "BEH-02 Login worked after 10 failures",
+          "ML"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "guess_vpn > lambda_door_x > config_off",
+        "incidents": 1,
+        "severity": [
+          "MEDIUM"
+        ],
+        "why": [
+          "AWS-14 Cloud activity recording reduced",
+          "BEH-01 10 failed logins",
+          "BEH-01 11 failed logins",
+          "BEH-01 12 failed logins",
+          "BEH-01 5 failed logins",
+          "BEH-01 6 failed logins",
+          "BEH-01 7 failed logins",
+          "BEH-01 8 failed logins",
+          "BEH-01 9 failed logins",
+          "BEH-02 Login worked after 12 failures",
+          "ML"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "word_script > msbuild_x > ntds > service_push_x > trickle_x",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "ML",
+          "WIN-04 Office program started a shell",
+          "WIN-20 Password database copied"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "bought_password_x > curl_tool > remote_ps > ftp_out",
+        "incidents": 1,
+        "severity": [
+          "MEDIUM"
+        ],
+        "why": [
+          "GEN-10 Very large outbound transfer",
+          "WIN-22 Windows tool used to download a file",
+          "WIN-25 Command run through remote PowerShell"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "temp_program > dcsync > rdp_hops",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "BEH-04 One user reached 4 computers in an hour",
+          "BEH-04 One user reached 5 computers in an hour",
+          "WIN-03 Program run from a download or temp folder",
+          "WIN-28 Password data copied from a domain controller"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "console_new_ip > snapshot_db > role_admin  [slow]",
+        "incidents": 2,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "AWS-02 Full administrator access granted",
+          "AWS-09 Console login without MFA",
+          "AWS-10 Snapshot shared outside the account"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "temp_program > bits_job > dcsync > remote_ps > trickle_x",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "ML",
+          "WIN-03 Program run from a download or temp folder",
+          "WIN-22 Windows tool used to download a file",
+          "WIN-25 Command run through remote PowerShell",
+          "WIN-28 Password data copied from a domain controller"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "temp_program > msbuild_x > browser_passwords_x > dcom_x > ftp_out",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "attack",
+        "case": "onenote_x > ftp_out > dcsync",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "GEN-10 Very large outbound transfer",
+          "WIN-28 Password data copied from a domain controller"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "web_shell_x > rdp_hops > run_key_x  [slow]",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "attack",
+        "case": "bought_password_x > run_key_x > roast > dcom_x > trickle_x",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "attack",
+        "case": "bought_password_x > curl_tool > rdp_hops",
+        "incidents": 1,
+        "severity": [
+          "MEDIUM"
+        ],
+        "why": [
+          "BEH-04 One user reached 4 computers in an hour",
+          "BEH-04 One user reached 5 computers in an hour",
+          "BEH-04 One user reached 6 computers in an hour",
+          "WIN-22 Windows tool used to download a file"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "guess_overnight > run_key_x > comsvcs > rdp_hops",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "BEH-04 One user reached 4 computers in an hour",
+          "BEH-04 One user reached 5 computers in an hour",
+          "BEH-06 5 failed logins spread over hours",
+          "BEH-06 6 failed logins spread over hours",
+          "BEH-06 7 failed logins spread over hours",
+          "BEH-06 8 failed logins spread over hours",
+          "BEH-06 Login worked after 8 failures spread over hours",
+          "WIN-06 LSASS dump through comsvcs.dll"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "web_shell_x > token_theft_x > curl_tool > rdp_hops",
+        "incidents": 1,
+        "severity": [
+          "MEDIUM"
+        ],
+        "why": [
+          "BEH-04 One user reached 4 computers in an hour",
+          "BEH-04 One user reached 5 computers in an hour",
+          "WIN-22 Windows tool used to download a file"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "leaked_key_x > role_admin > public_acl",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "AWS-02 Full administrator access granted",
+          "AWS-13 Storage made public",
+          "ML"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "guess_vpn > public_acl > lambda_door_x",
+        "incidents": 1,
+        "severity": [
+          "MEDIUM"
+        ],
+        "why": [
+          "AWS-13 Storage made public",
+          "BEH-01 5 failed logins",
+          "BEH-01 6 failed logins",
+          "BEH-01 7 failed logins",
+          "BEH-01 8 failed logins",
+          "BEH-01 9 failed logins",
+          "BEH-02 Login worked after 9 failures",
+          "ML"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "onenote_x > exclusion > comsvcs > service_push_x > db_dump",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "GEN-09 Very large database read",
+          "WIN-06 LSASS dump through comsvcs.dll",
+          "WIN-23 Antivirus or logging turned off"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "temp_program > dcsync > db_dump",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "GEN-09 Very large database read",
+          "WIN-03 Program run from a download or temp folder",
+          "WIN-28 Password data copied from a domain controller"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "console_new_ip > lambda_door_x > guard_off",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "AWS-01 Cloud logging or threat detection turned off",
+          "AWS-09 Console login without MFA",
+          "ML"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "leaked_key_x > lambda_door_x > config_off > snapshot_db",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "AWS-10 Snapshot shared outside the account",
+          "AWS-14 Cloud activity recording reduced",
+          "ML"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "temp_program > run_key_x > trickle_x",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "attack",
+        "case": "bought_password_x > dcsync > exclusion > remote_ps > ftp_out",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "GEN-10 Very large outbound transfer",
+          "WIN-23 Antivirus or logging turned off",
+          "WIN-25 Command run through remote PowerShell",
+          "WIN-28 Password data copied from a domain controller"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "onenote_x > ntds > run_key_x > db_dump",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "GEN-09 Very large database read",
+          "WIN-20 Password database copied"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "guess_vpn > wmi_event_x > dcom_x > trickle_x",
+        "incidents": 1,
+        "severity": [
+          "LOW"
+        ],
+        "why": [
+          "BEH-01 10 failed logins",
+          "BEH-01 11 failed logins",
+          "BEH-01 12 failed logins",
+          "BEH-01 5 failed logins",
+          "BEH-01 6 failed logins",
+          "BEH-01 7 failed logins",
+          "BEH-01 8 failed logins",
+          "BEH-01 9 failed logins",
+          "BEH-02 Login worked after 12 failures",
+          "ML"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "web_shell_x > run_key_x > browser_passwords_x > remote_ps > db_dump",
+        "incidents": 1,
+        "severity": [
+          "MEDIUM"
+        ],
+        "why": [
+          "GEN-09 Very large database read",
+          "WIN-25 Command run through remote PowerShell"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "word_script > comsvcs > trickle_x",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "ML",
+          "WIN-04 Office program started a shell",
+          "WIN-06 LSASS dump through comsvcs.dll"
+        ]
+      },
+      {
+        "kind": "harmless",
+        "case": "n_backup",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_month_report",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_first_export",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_video_upload",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_hotel",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_new_laptop",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_caps_lock",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_old_phone",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_admin_downloads",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_remote_support",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_dev_build",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_pipeline",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_helpdesk_reset",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_app_secrets",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_offboard",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_backup",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_month_report",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_first_export",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_video_upload",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_hotel",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_new_laptop",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_caps_lock",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_old_phone",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_admin_downloads",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_remote_support",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_dev_build",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_pipeline",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_helpdesk_reset",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_app_secrets",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "n_offboard",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      }
+    ]
+  }
+}

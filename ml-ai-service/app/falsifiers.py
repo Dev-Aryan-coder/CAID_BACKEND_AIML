@@ -1,7 +1,9 @@
 from datetime import datetime
 from typing import Any, Dict, List, Tuple
 
+from .claims import check_text, claims_theft, clean, has_theft_evidence, split_sentences
 from .models import (
+    ClaimCheck,
     FalsifierAudit,
     FalsifierCheckResult,
     InvestigateRequest,
@@ -22,6 +24,24 @@ def _parse_ts(ts: str) -> float:
         return datetime.fromisoformat(ts.replace("Z", "+00:00")).timestamp()
     except Exception:
         return 0.0
+
+
+def _normalize_claimed_stages(
+    claimed: List[Any], events_by_id: Dict[str, NormalizedEventInput]
+) -> Tuple[List[str], List[str]]:
+    """Turn the AI's entries (stage names or event IDs) into stage names, keeping first mentions only."""
+    stages: List[str] = []
+    unknown: List[str] = []
+    for item in claimed:
+        text = str(item).strip()
+        stage = text.lower().replace("-", "_").replace(" ", "_")
+        if text in events_by_id:
+            stage = events_by_id[text].kill_chain_stage
+        if stage not in STAGE_ORDER:
+            unknown.append(text)
+        elif stage not in stages:
+            stages.append(stage)
+    return stages, unknown
 
 
 def recompute_deterministic_risk(req: InvestigateRequest) -> int:
@@ -55,11 +75,12 @@ def run_plain_code_falsifiers(
     final_report_json: Dict[str, Any],
 ) -> Tuple[FalsifierAudit, Dict[str, Any]]:
     """
-    4 Plain-Code Deterministic Falsifiers (Blueprint Section 8.3):
+    Plain-code deterministic Falsifiers (Blueprint Section 8.3, plus the claim-by-claim check):
       1. Citation Existence & Ownership
       2. Temporal Causality Check
       3. Claim-vs-Evidence Gate
       4. Risk Score Re-computation
+      5. Claim-by-Claim Check
     """
     events_by_id: Dict[str, NormalizedEventInput] = {ev.event_id: ev for ev in req.events}
     checks: List[FalsifierCheckResult] = []
@@ -104,33 +125,42 @@ def run_plain_code_falsifiers(
             )
         )
 
-    # 2. Temporal Causality Check
+    # 2. Temporal Causality Check: compare the claimed order with the real event times.
+    #    Attackers do not always follow the textbook stage order, so that order is not used here.
     claimed_timeline = report.get("stage_sequence") or []
-    ordered_events = sorted(req.events, key=lambda e: _parse_ts(e.timestamp))
-    actual_stages_in_order = []
-    for ev in ordered_events:
-        if ev.kill_chain_stage in STAGE_ORDER and ev.kill_chain_stage not in actual_stages_in_order:
-            actual_stages_in_order.append(ev.kill_chain_stage)
+    first_seen: Dict[str, float] = {}
+    for ev in sorted(req.events, key=lambda e: _parse_ts(e.timestamp)):
+        if ev.kill_chain_stage in STAGE_ORDER:
+            first_seen.setdefault(ev.kill_chain_stage, _parse_ts(ev.timestamp))
+    actual_stages_in_order = list(first_seen)
 
     if claimed_timeline:
-        claimed_ranks = [STAGE_ORDER.get(s, 0) for s in claimed_timeline if s in STAGE_ORDER]
-        is_monotonic = all(claimed_ranks[i] <= claimed_ranks[i + 1] for i in range(len(claimed_ranks) - 1))
-        if not is_monotonic:
+        claimed, unknown = _normalize_claimed_stages(claimed_timeline, events_by_id)
+        not_in_evidence = unknown + [s for s in claimed if s not in first_seen]
+        times = [first_seen[s] for s in claimed if s in first_seen]
+        in_order = all(a <= b for a, b in zip(times, times[1:]))
+        if not_in_evidence or not in_order:
+            problem = (
+                f"AI claimed stages with no supporting event: {not_in_evidence}"
+                if not_in_evidence
+                else f"AI claimed the order {' -> '.join(claimed)}, which contradicts the event times"
+            )
             report["stage_sequence"] = actual_stages_in_order
             checks.append(
                 FalsifierCheckResult(
                     check_name="2. Temporal Causality Check",
                     passed=False,
-                    detail=f"AI claimed out-of-order stages {claimed_timeline}; enforced chronological order {actual_stages_in_order}.",
-                    override_applied="Restored chronological stage order",
+                    detail=f"{problem}. Event times show: {' -> '.join(actual_stages_in_order)}.",
+                    override_applied="Restored the order shown by the event times",
                 )
             )
         else:
+            report["stage_sequence"] = claimed
             checks.append(
                 FalsifierCheckResult(
                     check_name="2. Temporal Causality Check",
                     passed=True,
-                    detail=f"PASS (chronological order verified: {' -> '.join(claimed_timeline)})",
+                    detail=f"PASS (order matches the event times: {' -> '.join(claimed)})",
                 )
             )
     else:
@@ -139,33 +169,22 @@ def run_plain_code_falsifiers(
             FalsifierCheckResult(
                 check_name="2. Temporal Causality Check",
                 passed=True,
-                detail=f"PASS (verified event timeline: {' -> '.join(actual_stages_in_order)})",
+                detail=f"PASS (no order claimed; event times show: {' -> '.join(actual_stages_in_order)})",
             )
         )
 
     # 3. Claim-vs-Evidence Gate (Exfiltration / Bulk Read check)
-    summary_text = (
-        str(report.get("executive_summary", "")) + " " + str(hypothesis_json.get("hypothesis", ""))
-    ).lower()
-    claims_exfil = any(
-        phrase in summary_text
-        for phrase in ("data exfiltration confirmed", "confirmed exfiltration", "data was exfiltrated", "exfiltrated sensitive")
-    )
-    has_exfil_evidence = any(
-        (ev.source_system == "network" and ev.metrics.bytes_out >= 10_000_000)
-        or (ev.source_system == "database" and ev.metrics.rows_read >= 1000)
-        or (ev.kill_chain_stage == "exfiltration" and (ev.metrics.bytes_out > 0 or ev.metrics.rows_read > 0))
-        for ev in req.events
-    )
+    ai_text = [report.get("executive_summary", ""), hypothesis_json.get("hypothesis", "")]
+    claims_exfil = any(claims_theft(s) for text in ai_text for s in split_sentences(clean(text)))
+    has_exfil_evidence = has_theft_evidence(req.events)
+    stated = str(report.get("exfiltration_status", "")).strip().lower()
+    if stated.startswith("confirmed") or hypothesis_json.get("exfiltration_confirmed") is True:
+        claims_exfil = True
 
     if claims_exfil and not has_exfil_evidence:
         downgrade_note = "Downgraded 'Data Exfiltration Confirmed' -> 'Suspected Data Staging (no outbound egress/bulk-read telemetry)'"
         downgraded_claims.append(downgrade_note)
         report["exfiltration_status"] = "Suspected / Unconfirmed"
-        report["executive_summary"] = (
-            str(report.get("executive_summary", ""))
-            + " [FALSIFIER OVERRIDE: No network egress >=10MB or DB bulk-read >=1000 rows observed; exfiltration status downgraded to Suspected / Unconfirmed.]"
-        )
         checks.append(
             FalsifierCheckResult(
                 check_name="3. Claim-vs-Evidence Gate",
@@ -207,10 +226,39 @@ def run_plain_code_falsifiers(
             )
         )
 
+    # 5. Claim-by-Claim Check: every sentence of the report and hypothesis against the events
+    claims = [
+        ClaimCheck(**c)
+        for text, source in ((ai_text[0], "summary"), (ai_text[1], "hypothesis"))
+        for c in check_text(text, req, source)
+    ]
+    unsupported = [c for c in claims if not c.supported]
+    if unsupported:
+        kept = " ".join(c.text for c in claims if c.source == "summary" and c.supported)
+        report["executive_summary"] = kept or "No sentence of the AI summary could be confirmed by the evidence."
+        checks.append(
+            FalsifierCheckResult(
+                check_name="5. Claim-by-Claim Check",
+                passed=False,
+                detail=f"{len(unsupported)} of {len(claims)} sentences not supported: "
+                + "; ".join(dict.fromkeys(p for c in unsupported for p in c.problems)),
+                override_applied="Removed unsupported sentences from the summary",
+            )
+        )
+    else:
+        checks.append(
+            FalsifierCheckResult(
+                check_name="5. Claim-by-Claim Check",
+                passed=True,
+                detail=f"PASS ({len(claims)} sentences checked against the evidence)",
+            )
+        )
+
     audit = FalsifierAudit(
         overall_passed=all(c.passed for c in checks),
         checks=checks,
         recomputed_risk_score=recomputed,
         downgraded_claims=downgraded_claims,
+        claims=claims,
     )
     return audit, report

@@ -70,4 +70,18 @@ public class NormalizedEvent {
 
     @Column(length = 64)
     private String incidentId;
+
+    /** The rule or behaviour that raised this event, in words an analyst can read. */
+    @Column(length = 160)
+    private String ruleName;
+
+    /** The MITRE ATT&CK tactic. The kill-chain stage above is the coarser group used for scoring. */
+    @Column(length = 32)
+    private String tactic;
+
+    /** Original log fields, used for rule matching only. Not stored here; raw_logs keeps the full record. */
+    @Transient
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private java.util.Map<String, String> attributes;
 }

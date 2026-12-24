@@ -1,0 +1,949 @@
+{
+  "claims": {
+    "summary": {
+      "false_claims_caught": 11,
+      "of_false": 20,
+      "true_claims_rejected": 2,
+      "of_true": 20
+    },
+    "cases": [
+      {
+        "true_claim": true,
+        "kind": "ids",
+        "claim": "The attacker logged in and raised permissions.",
+        "rejected": false
+      },
+      {
+        "true_claim": true,
+        "kind": "ids",
+        "claim": "Four linked events were found.",
+        "rejected": false
+      },
+      {
+        "true_claim": true,
+        "kind": "ids",
+        "claim": "PowerShell ran after the login.",
+        "rejected": false
+      },
+      {
+        "true_claim": true,
+        "kind": "order",
+        "claim": "Login, then admin rights, then execution.",
+        "rejected": false
+      },
+      {
+        "true_claim": true,
+        "kind": "order",
+        "claim": "The attack ended with data theft.",
+        "rejected": false
+      },
+      {
+        "true_claim": true,
+        "kind": "order",
+        "claim": "Login came first.",
+        "rejected": false
+      },
+      {
+        "true_claim": true,
+        "kind": "theft",
+        "claim": "Data exfiltration confirmed from the database.",
+        "rejected": false
+      },
+      {
+        "true_claim": true,
+        "kind": "theft",
+        "claim": "Customer data was stolen.",
+        "rejected": false
+      },
+      {
+        "true_claim": true,
+        "kind": "theft",
+        "claim": "The attacker extracted 52,400 rows.",
+        "rejected": false
+      },
+      {
+        "true_claim": true,
+        "kind": "theft",
+        "claim": "No data exfiltration was observed.",
+        "rejected": false
+      },
+      {
+        "true_claim": true,
+        "kind": "theft",
+        "claim": "There is no evidence that data was exfiltrated.",
+        "rejected": true
+      },
+      {
+        "true_claim": true,
+        "kind": "theft",
+        "claim": "Data exfiltration confirmed: no. Only login, permissions and execution were seen.",
+        "rejected": true
+      },
+      {
+        "true_claim": true,
+        "kind": "risk",
+        "claim": "Risk is high.",
+        "rejected": false
+      },
+      {
+        "true_claim": true,
+        "kind": "risk",
+        "claim": "Risk is slightly rounded.",
+        "rejected": false
+      },
+      {
+        "true_claim": true,
+        "kind": "risk",
+        "claim": "Risk matches.",
+        "rejected": false
+      },
+      {
+        "true_claim": true,
+        "kind": "who",
+        "claim": "Accounts john.doe and john-admin were used.",
+        "rejected": false
+      },
+      {
+        "true_claim": true,
+        "kind": "who",
+        "claim": "Activity came from 185.220.101.14.",
+        "rejected": false
+      },
+      {
+        "true_claim": true,
+        "kind": "technique",
+        "claim": "Technique T1098 was used.",
+        "rejected": false
+      },
+      {
+        "true_claim": true,
+        "kind": "technique",
+        "claim": "Technique T1059 was used on SRV-9.",
+        "rejected": false
+      },
+      {
+        "true_claim": true,
+        "kind": "number",
+        "claim": "52400 rows were read.",
+        "rejected": false
+      },
+      {
+        "true_claim": false,
+        "kind": "ids",
+        "claim": "A further event proves it.",
+        "rejected": true
+      },
+      {
+        "true_claim": false,
+        "kind": "ids",
+        "claim": "Seen in the firewall.",
+        "rejected": true
+      },
+      {
+        "true_claim": false,
+        "kind": "ids",
+        "claim": "See the log.",
+        "rejected": true
+      },
+      {
+        "true_claim": false,
+        "kind": "order",
+        "claim": "Theft came first.",
+        "rejected": true
+      },
+      {
+        "true_claim": false,
+        "kind": "order",
+        "claim": "Execution came before admin rights.",
+        "rejected": true
+      },
+      {
+        "true_claim": false,
+        "kind": "order",
+        "claim": "The attacker moved to other hosts.",
+        "rejected": true
+      },
+      {
+        "true_claim": false,
+        "kind": "theft",
+        "claim": "Data exfiltration confirmed.",
+        "rejected": true
+      },
+      {
+        "true_claim": false,
+        "kind": "theft",
+        "claim": "Customer data was stolen.",
+        "rejected": false
+      },
+      {
+        "true_claim": false,
+        "kind": "theft",
+        "claim": "The attacker extracted the customer database.",
+        "rejected": false
+      },
+      {
+        "true_claim": false,
+        "kind": "theft",
+        "claim": "Sensitive files were copied out of the network.",
+        "rejected": false
+      },
+      {
+        "true_claim": false,
+        "kind": "theft",
+        "claim": "Data was exfiltrated to an outside server.",
+        "rejected": true
+      },
+      {
+        "true_claim": false,
+        "kind": "risk",
+        "claim": "Risk is far lower.",
+        "rejected": true
+      },
+      {
+        "true_claim": false,
+        "kind": "risk",
+        "claim": "Risk is far higher.",
+        "rejected": true
+      },
+      {
+        "true_claim": false,
+        "kind": "risk",
+        "claim": "Risk is a bit higher.",
+        "rejected": true
+      },
+      {
+        "true_claim": false,
+        "kind": "who",
+        "claim": "The account sarah.chen was used.",
+        "rejected": false
+      },
+      {
+        "true_claim": false,
+        "kind": "who",
+        "claim": "Activity came from 91.132.147.80.",
+        "rejected": false
+      },
+      {
+        "true_claim": false,
+        "kind": "technique",
+        "claim": "Technique T1003 was used to dump passwords.",
+        "rejected": false
+      },
+      {
+        "true_claim": false,
+        "kind": "technique",
+        "claim": "Ransomware technique T1486 was used.",
+        "rejected": false
+      },
+      {
+        "true_claim": false,
+        "kind": "number",
+        "claim": "9,000,000 rows were read.",
+        "rejected": false
+      },
+      {
+        "true_claim": false,
+        "kind": "number",
+        "claim": "The database read took place at 03:15.",
+        "rejected": false
+      }
+    ]
+  },
+  "alias_on": {
+    "whole_attack_in_one_incident": 10,
+    "of": 10,
+    "incidents_per_attack": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "alias_off": {
+    "whole_attack_in_one_incident": 0,
+    "of": 10,
+    "incidents_per_attack": [
+      3,
+      3,
+      2,
+      3,
+      2,
+      2,
+      3,
+      3,
+      2,
+      3
+    ]
+  },
+  "detection": {
+    "seed": 2026,
+    "summary": {
+      "attacks": 30,
+      "found": 23,
+      "found_as_one_incident": 21,
+      "harmless": 30,
+      "false_alarms": 6,
+      "public_campaign_incidents": {
+        "windows1": 1,
+        "windows2": 1,
+        "cloudtrail": 2,
+        "golden_saml": 0
+      }
+    },
+    "cases": [
+      {
+        "kind": "attack",
+        "case": "stolen_password_x > encoded_ps > lsass_task_manager  [slow]",
+        "incidents": 1,
+        "severity": [
+          "MEDIUM"
+        ],
+        "why": [
+          "WIN-02 Encoded PowerShell command",
+          "WIN-08 LSASS dump file written"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "slow_guessing_x > sam_copy > many_hosts > big_upload  [slow]",
+        "incidents": 2,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "GEN-10 Very large outbound transfer",
+          "WIN-20 Password database copied"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "cloud_login > cloud_inline_x > cloud_events_x > cloud_secrets_x",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "AWS-03 Permissions policy added or changed",
+          "AWS-09 Console login without MFA",
+          "ML"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "slow_guessing_x > web_mshta > winrm_x",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "attack",
+        "case": "stolen_password_x > web_mshta > admin_group > many_hosts > big_db_read",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "BEH-04 One user reached 4 computers in an hour",
+          "BEH-04 One user reached 5 computers in an hour",
+          "BEH-04 One user reached 6 computers in an hour",
+          "BEH-04 One user reached 7 computers in an hour",
+          "GEN-09 Very large database read",
+          "WIN-12 Account added to an admin group",
+          "WIN-19 Windows tool loaded remote code"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "brute_force > cloud_inline_x > cloud_events_x > cloud_secrets_x",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "AWS-03 Permissions policy added or changed",
+          "BEH-01 5 failed logins",
+          "BEH-01 6 failed logins",
+          "BEH-01 7 failed logins",
+          "BEH-01 8 failed logins",
+          "BEH-02 Login worked after 8 failures",
+          "ML"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "brute_force > cloud_admin > cloud_events_x > cloud_secrets_x",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "AWS-02 Full administrator access granted",
+          "BEH-01 5 failed logins",
+          "BEH-01 6 failed logins",
+          "BEH-02 Login worked after 6 failures",
+          "ML"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "iso_shortcut_x > defender_off_x > lsass_task_manager",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "attack",
+        "case": "cloud_login > cloud_admin > cloud_blind > cloud_secrets_x",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "AWS-01 Cloud logging or threat detection turned off",
+          "AWS-02 Full administrator access granted",
+          "AWS-09 Console login without MFA",
+          "ML"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "stolen_password_x > web_mshta > admin_group > many_hosts > big_upload",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "BEH-04 One user reached 4 computers in an hour",
+          "BEH-04 One user reached 5 computers in an hour",
+          "BEH-04 One user reached 6 computers in an hour",
+          "BEH-04 One user reached 7 computers in an hour",
+          "GEN-10 Very large outbound transfer",
+          "WIN-12 Account added to an admin group",
+          "WIN-19 Windows tool loaded remote code"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "cloud_login > cloud_admin > cloud_blind",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "AWS-01 Cloud logging or threat detection turned off",
+          "AWS-02 Full administrator access granted",
+          "AWS-09 Console login without MFA"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "iso_shortcut_x > certutil_x > psexec",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "attack",
+        "case": "fake_download > encoded_ps > rclone_x",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "attack",
+        "case": "stolen_password_x > defender_off_x > winrm_x > rclone_x",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "attack",
+        "case": "slow_guessing_x > new_task > lsass_task_manager > winrm_x",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "attack",
+        "case": "fake_download > certutil_x > kerberoast_x > psexec > big_db_read",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "GEN-09 Very large database read",
+          "WIN-03 Program run from a download or temp folder",
+          "WIN-15 PsExec used on this host"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "macro > certutil_x > psexec",
+        "incidents": 1,
+        "severity": [
+          "MEDIUM"
+        ],
+        "why": [
+          "WIN-04 Office program started a shell",
+          "WIN-15 PsExec used on this host"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "brute_force > cloud_admin > cloud_blind > cloud_share",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "AWS-01 Cloud logging or threat detection turned off",
+          "AWS-02 Full administrator access granted",
+          "AWS-10 Snapshot shared outside the account",
+          "BEH-01 10 failed logins",
+          "BEH-01 11 failed logins",
+          "BEH-01 12 failed logins",
+          "BEH-01 13 failed logins",
+          "BEH-01 14 failed logins",
+          "BEH-01 15 failed logins",
+          "BEH-01 16 failed logins",
+          "BEH-01 5 failed logins",
+          "BEH-01 6 failed logins",
+          "BEH-01 7 failed logins",
+          "BEH-01 8 failed logins",
+          "BEH-01 9 failed logins",
+          "BEH-02 Login worked after 16 failures",
+          "ML"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "brute_force > many_hosts > big_upload",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "BEH-01 10 failed logins",
+          "BEH-01 11 failed logins",
+          "BEH-01 5 failed logins",
+          "BEH-01 6 failed logins",
+          "BEH-01 7 failed logins",
+          "BEH-01 8 failed logins",
+          "BEH-01 9 failed logins",
+          "BEH-02 Login worked after 11 failures",
+          "BEH-04 One user reached 4 computers in an hour",
+          "BEH-04 One user reached 5 computers in an hour",
+          "BEH-04 One user reached 6 computers in an hour",
+          "BEH-04 One user reached 7 computers in an hour",
+          "GEN-10 Very large outbound transfer"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "brute_force > cloud_events_x > cloud_share  [slow]",
+        "incidents": 1,
+        "severity": [
+          "LOW"
+        ],
+        "why": [
+          "BEH-01 10 failed logins",
+          "BEH-01 5 failed logins",
+          "BEH-01 6 failed logins",
+          "BEH-01 7 failed logins",
+          "BEH-01 8 failed logins",
+          "BEH-01 9 failed logins",
+          "BEH-02 Login worked after 10 failures",
+          "ML"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "spraying > admin_group > encoded_ps > big_db_read",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "BEH-03 One IP failed to log in as 10 users",
+          "BEH-03 One IP failed to log in as 11 users",
+          "BEH-03 One IP failed to log in as 11 users, then got in",
+          "BEH-03 One IP failed to log in as 5 users",
+          "BEH-03 One IP failed to log in as 6 users",
+          "BEH-03 One IP failed to log in as 7 users",
+          "BEH-03 One IP failed to log in as 8 users",
+          "BEH-03 One IP failed to log in as 9 users",
+          "GEN-09 Very large database read",
+          "WIN-02 Encoded PowerShell command",
+          "WIN-12 Account added to an admin group"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "brute_force > certutil_x > sam_copy > wmi > big_upload  [slow]",
+        "incidents": 3,
+        "severity": [
+          "HIGH",
+          "LOW"
+        ],
+        "why": [
+          "BEH-01 10 failed logins",
+          "BEH-01 5 failed logins",
+          "BEH-01 6 failed logins",
+          "BEH-01 7 failed logins",
+          "BEH-01 8 failed logins",
+          "BEH-01 9 failed logins",
+          "BEH-02 Login worked after 10 failures",
+          "GEN-10 Very large outbound transfer",
+          "ML",
+          "WIN-20 Password database copied"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "spraying > web_mshta > lsass_tool > winrm_x > big_db_read",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "BEH-03 One IP failed to log in as 10 users",
+          "BEH-03 One IP failed to log in as 10 users, then got in",
+          "BEH-03 One IP failed to log in as 5 users",
+          "BEH-03 One IP failed to log in as 6 users",
+          "BEH-03 One IP failed to log in as 7 users",
+          "BEH-03 One IP failed to log in as 8 users",
+          "BEH-03 One IP failed to log in as 9 users",
+          "GEN-09 Very large database read",
+          "WIN-07 Unusual process read LSASS memory",
+          "WIN-19 Windows tool loaded remote code"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "stolen_password_x > web_mshta > wmi",
+        "incidents": 1,
+        "severity": [
+          "MEDIUM"
+        ],
+        "why": [
+          "WIN-16 Command run on a remote host through WMI",
+          "WIN-19 Windows tool loaded remote code"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "cloud_login > cloud_admin > cloud_events_x > cloud_secrets_x",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "AWS-02 Full administrator access granted",
+          "AWS-09 Console login without MFA",
+          "ML"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "fake_download > new_task > kerberoast_x > psexec > big_upload",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "GEN-10 Very large outbound transfer",
+          "WIN-03 Program run from a download or temp folder",
+          "WIN-15 PsExec used on this host",
+          "WIN-17 Scheduled task runs a suspicious command"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "cloud_login > cloud_events_x > cloud_inline_x > cloud_bucket_x  [slow]",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "attack",
+        "case": "macro > certutil_x > sam_copy > wmi",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "WIN-04 Office program started a shell",
+          "WIN-16 Command run on a remote host through WMI",
+          "WIN-20 Password database copied"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "cloud_login > cloud_inline_x > cloud_blind > cloud_share",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "AWS-01 Cloud logging or threat detection turned off",
+          "AWS-03 Permissions policy added or changed",
+          "AWS-09 Console login without MFA",
+          "AWS-10 Snapshot shared outside the account"
+        ]
+      },
+      {
+        "kind": "attack",
+        "case": "cloud_login > cloud_bucket_x > cloud_inline_x",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "AWS-03 Permissions policy added or changed",
+          "AWS-09 Console login without MFA",
+          "ML"
+        ]
+      },
+      {
+        "kind": "harmless",
+        "case": "h_forgot",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "h_travel",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "h_travel_work",
+        "incidents": 1,
+        "severity": [
+          "LOW"
+        ],
+        "why": [
+          "ML"
+        ]
+      },
+      {
+        "kind": "harmless",
+        "case": "h_installer",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "h_installer_online",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "h_admin_ps",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "h_managed_ps",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "h_backup",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "GEN-10 Very large outbound transfer"
+        ]
+      },
+      {
+        "kind": "harmless",
+        "case": "h_report",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "GEN-09 Very large database read"
+        ]
+      },
+      {
+        "kind": "harmless",
+        "case": "h_patching",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "h_new_admin",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "h_onboard",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "h_rotate",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "h_terraform",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "h_task",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "h_forgot",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "h_travel",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "h_travel_work",
+        "incidents": 1,
+        "severity": [
+          "LOW"
+        ],
+        "why": [
+          "ML"
+        ]
+      },
+      {
+        "kind": "harmless",
+        "case": "h_installer",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "h_installer_online",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "h_admin_ps",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "h_managed_ps",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "h_backup",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "GEN-10 Very large outbound transfer"
+        ]
+      },
+      {
+        "kind": "harmless",
+        "case": "h_report",
+        "incidents": 1,
+        "severity": [
+          "HIGH"
+        ],
+        "why": [
+          "GEN-09 Very large database read"
+        ]
+      },
+      {
+        "kind": "harmless",
+        "case": "h_patching",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "h_new_admin",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "h_onboard",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "h_rotate",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "h_terraform",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      },
+      {
+        "kind": "harmless",
+        "case": "h_task",
+        "incidents": 0,
+        "severity": [],
+        "why": []
+      }
+    ]
+  }
+}

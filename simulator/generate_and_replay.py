@@ -5,7 +5,6 @@ import os
 import random
 import time
 from typing import Any, Dict, List
-import httpx
 
 
 def _iso(dt: datetime) -> str:
@@ -115,14 +114,37 @@ def build_dataset(base_date: str = "2026-12-20") -> List[Dict[str, Any]]:
     ]
     logs.extend(sc2)
 
+    # 6. Three ordinary days before, so CAID knows what is usual for each user
+    past_id = 9000
+    for day in (1, 2, 3):
+        for user, ip in (("john.doe", "10.10.2.15"), ("sarah.chen", "10.10.3.22"), ("alex.rivera", "10.10.4.18")):
+            for hour in (1, 3, 5, 7):
+                past_id += 1
+                logs.append({
+                    "event_id": f"EVT-{base_date.replace('-', '')}-{past_id:05d}",
+                    "timestamp": _iso(start - timedelta(days=day) + timedelta(hours=hour)),
+                    "source_system": "identity", "username": user, "ip_address": ip,
+                    "target": "AST-IDP-OKTA", "event_name": "UserLogin", "outcome": "success",
+                })
+
+        # Everyone also uses their ordinary systems on those days.
+        for src, actor, ip, asset, action in normal_actors:
+            past_id += 1
+            logs.append({
+                "event_id": f"EVT-{base_date.replace('-', '')}-{past_id:05d}",
+                "timestamp": _iso(start - timedelta(days=day) + timedelta(hours=2)),
+                "source_system": src, "username": actor, "ip_address": ip,
+                "target": asset, "event_name": action, "outcome": "success",
+            })
+
     logs.sort(key=lambda item: item["timestamp"])
     return logs
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="CyberTrace AI Multi-Source Log Simulator")
+    parser = argparse.ArgumentParser(description="CAID (Cyber AI Defence) Multi-Source Log Simulator")
     parser.add_argument("--mode", choices=["dump", "replay"], default="dump")
-    parser.add_argument("--url", default="http://localhost:8080/api/ingest/batch")
+    parser.add_argument("--url", default="http://localhost:8080")
     parser.add_argument("--batch-size", type=int, default=150)
     parser.add_argument("--delay", type=float, default=0.4)
     args = parser.parse_args()
@@ -137,12 +159,13 @@ def main() -> None:
 
     if args.mode == "replay":
         print(f"Replaying {len(logs)} logs to {args.url} in batches of {args.batch_size}...")
-        with httpx.Client(timeout=30.0) as client:
+        from caid_client import client, send_batch
+
+        with client(args.url) as http:
             for i in range(0, len(logs), args.batch_size):
                 batch = logs[i : i + args.batch_size]
-                resp = client.post(args.url, json={"logs": batch})
-                resp.raise_for_status()
-                print(f"  Batch {i // args.batch_size + 1}: sent {len(batch)} logs -> {resp.json()}")
+                result = send_batch(http, batch)
+                print(f"  Batch {i // args.batch_size + 1}: sent {len(batch)} logs -> {result}")
                 time.sleep(args.delay)
 
 

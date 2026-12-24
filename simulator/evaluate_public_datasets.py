@@ -1,5 +1,5 @@
 """
-CyberTrace AI — Anti-Circular Evaluation & Ablation Runner (Blueprint Section 10)
+CAID (Cyber AI Defence) — Anti-Circular Evaluation & Ablation Runner (Blueprint Section 10)
 Runs:
   1. Alert Compression Ratio on simulated + public OTRF/Mordor-aligned multi-stage telemetry
   2. Entity Resolution Ablation (ON vs OFF)
@@ -83,7 +83,7 @@ def normalize_raw(raw: Dict[str, Any], use_entity_resolution: bool = True) -> Di
     }
 
 
-def correlate_cybertrace(events: List[Dict[str, Any]], window_sec: int = 3600) -> List[List[Dict[str, Any]]]:
+def correlate_caid(events: List[Dict[str, Any]], window_sec: int = 3600) -> List[List[Dict[str, Any]]]:
     suspicious = [e for e in events if e["rule_score"] >= 0.35 and e["resolved_entity_id"] != "ENT-SVC-007"]
     suspicious.sort(key=lambda e: e["ts_epoch"])
     clusters: List[List[Dict[str, Any]]] = []
@@ -123,8 +123,8 @@ def run_evaluation() -> Dict[str, Any]:
     norm_off = [normalize_raw(r, use_entity_resolution=False) for r in raw_logs]
 
     suspicious_count = sum(1 for e in norm_on if e["rule_score"] >= 0.35)
-    incidents_on = correlate_cybertrace(norm_on)
-    incidents_off = correlate_cybertrace(norm_off)
+    incidents_on = correlate_caid(norm_on)
+    incidents_off = correlate_caid(norm_off)
     naive_clusters = correlate_naive_ip(norm_on)
 
     # Falsifier catch verification
@@ -165,7 +165,7 @@ def run_evaluation() -> Dict[str, Any]:
     results = {
         "raw_events": len(raw_logs),
         "standalone_suspicious_triggers": suspicious_count,
-        "cybertrace_incidents_entity_res_ON": len(incidents_on),
+        "caid_incidents_entity_res_ON": len(incidents_on),
         "hero_incident_events_captured_ON": len(incidents_on[0]) if incidents_on else 0,
         "ablation_incidents_entity_res_OFF": len(incidents_off),
         "naive_ip_10min_alerts": len(naive_clusters),

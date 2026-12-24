@@ -45,3 +45,9 @@ CAID/src/main/java/com/example/CAID/
     ├── normalization/       # 5-source ECS normalizer & entity_aliases resolver
     └── sse/                 # Server-Sent Events live broadcaster
 ```
+
+---Terminal 1 — FastAPI ML & Groq AI Service (http://localhost:8001)
+
+cd "c:\Users\Aryan\Desktop\Hackcrypt-dectraac\ml-ai-service"
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8001
+

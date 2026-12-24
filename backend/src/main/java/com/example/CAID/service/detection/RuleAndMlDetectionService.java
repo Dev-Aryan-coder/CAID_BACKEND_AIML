@@ -18,61 +18,25 @@ import java.util.*;
 public class RuleAndMlDetectionService {
 
     private final RestClient mlAiRestClient;
+    private final RuleEngine ruleEngine;
+    private final BehaviourHistory behaviourHistory;
     private final ObjectMapper objectMapper;
 
     public void applyRulesAndMl(List<NormalizedEvent> events) {
         if (events.isEmpty()) return;
 
-        for (NormalizedEvent ev : events) {
-            applyDeterministicRules(ev);
-        }
+        ruleEngine.apply(events);
         scoreWithIsolationForest(events);
-    }
-
-    private void applyDeterministicRules(NormalizedEvent ev) {
-        String act = ev.getAction() != null ? ev.getAction().toLowerCase() : "";
-        Map<String, Object> metrics = parseMetrics(ev.getMetricsJson());
-        double bytesOut = toDouble(metrics.get("bytes_out"));
-        double rowsRead = toDouble(metrics.get("rows_read"));
-        int failedStreak = (int) toDouble(metrics.get("failed_streak"));
-
-        if (act.contains("failedlogin") || (failedStreak >= 5 && "failure".equalsIgnoreCase(ev.getOutcome()))) {
-            ev.setKillChainStage("initial_access");
-            ev.setMitreTechnique("T1110");
-            ev.setRuleScore(0.72);
-        } else if (act.contains("consoleloginnewip") || act.contains("passwordspray") || act.contains("newcitylogin")) {
-            ev.setKillChainStage("initial_access");
-            ev.setMitreTechnique("T1078");
-            ev.setRuleScore(act.contains("newcity") ? 0.42 : 0.76);
-        } else if (act.contains("attachuserpolicy") || act.contains("assumerole") || act.contains("privesc")) {
-            ev.setKillChainStage("privilege_escalation");
-            ev.setMitreTechnique("T1098");
-            ev.setRuleScore(0.86);
-        } else if (act.contains("powershell") || act.contains("cmd_") || act.contains("encoded")) {
-            ev.setKillChainStage("execution");
-            ev.setMitreTechnique("T1059");
-            ev.setRuleScore(0.82);
-        } else if (act.contains("lateral") || act.contains("winrm") || act.contains("rdp_")) {
-            ev.setKillChainStage("lateral_movement");
-            ev.setMitreTechnique("T1021");
-            ev.setRuleScore(0.79);
-        } else if (act.contains("bulkcustomer") || act.contains("exfil") || rowsRead >= 5000 || bytesOut >= 10_000_000) {
-            ev.setKillChainStage("exfiltration");
-            ev.setMitreTechnique("T1048");
-            ev.setRuleScore(0.92);
-        } else {
-            ev.setKillChainStage("benign");
-            ev.setRuleScore(0.05);
-        }
     }
 
     @SuppressWarnings("unchecked")
     private void scoreWithIsolationForest(List<NormalizedEvent> events) {
         try {
+            Map<String, BehaviourHistory.Features> history = behaviourHistory.describe(events);
             List<Map<String, Object>> payloadEvents = new ArrayList<>();
             for (NormalizedEvent ev : events) {
                 Map<String, Object> metrics = parseMetrics(ev.getMetricsJson());
-                boolean isExternalIp = ev.getSourceIp() != null && !ev.getSourceIp().startsWith("10.");
+                BehaviourHistory.Features past = history.get(ev.getEventId());
                 Map<String, Object> item = new LinkedHashMap<>();
                 item.put("event_id", ev.getEventId());
                 item.put("timestamp", ev.getTimestamp().toString());
@@ -89,10 +53,14 @@ public class RuleAndMlDetectionService {
                 item.put("rule_score", ev.getRuleScore());
                 item.put("ml_anomaly_score", 0.0);
                 item.put("metrics", metrics);
-                item.put("is_new_source_ip_for_entity", isExternalIp ? 1 : 0);
-                item.put("is_new_target_asset", ev.getRuleScore() >= 0.4 ? 1 : 0);
-                item.put("failed_logins_last_15m", (int) toDouble(metrics.get("failed_streak")));
-                item.put("distinct_hosts_touched_1h", ev.getRuleScore() >= 0.7 ? 5 : 1);
+                item.put("is_new_source_ip_for_entity", past.newSourceIp());
+                item.put("is_new_target_asset", past.newAsset());
+                item.put("failed_logins_last_15m", past.failedLogins15m());
+                item.put("distinct_hosts_touched_1h", past.hostsLastHour());
+                item.put("bytes_mean", past.bytesMean());
+                item.put("bytes_std", past.bytesStd());
+                item.put("rows_mean", past.rowsMean());
+                item.put("rows_std", past.rowsStd());
                 payloadEvents.add(item);
             }
 
@@ -120,10 +88,10 @@ public class RuleAndMlDetectionService {
                 }
             }
         } catch (Exception ex) {
-            log.warn("ML service /ml/score unavailable, using rule fallback: {}", ex.getMessage());
+            log.warn("ML service /ml/score unavailable, using rules only: {}", ex.getMessage());
             for (NormalizedEvent ev : events) {
-                ev.setMlAnomalyScore(Math.min(0.95, ev.getRuleScore() * 0.9));
-                ev.setMlContributorsJson("[\"ml_service_offline_fallback\"]");
+                ev.setMlAnomalyScore(0.0);
+                ev.setMlContributorsJson("[\"ml_service_offline\"]");
             }
         }
     }

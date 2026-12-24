@@ -1,9 +1,9 @@
--- CyberTrace AI — MySQL 8.0 Schema (PS-01 Blueprint Section 9.1)
-CREATE DATABASE IF NOT EXISTS cybertrace_ai
+-- CAID (Cyber AI Defence) — MySQL 8.0 Schema (PS-01 Blueprint Section 9.1)
+CREATE DATABASE IF NOT EXISTS CAID_db
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
-USE cybertrace_ai;
+USE CAID_db;
 
 -- 1. Immutable forensic evidence store
 CREATE TABLE IF NOT EXISTS raw_logs (

@@ -8,6 +8,7 @@ import com.example.CAID.repository.RawLogRepository;
 import com.example.CAID.service.correlation.CorrelationEngineService;
 import com.example.CAID.service.detection.RuleAndMlDetectionService;
 import com.example.CAID.service.normalization.EcsNormalizationService;
+import com.example.CAID.service.normalization.LogFormatAdapter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,6 +21,7 @@ public class IngestController {
 
     private final RawLogRepository rawLogRepo;
     private final EcsNormalizationService normalizer;
+    private final LogFormatAdapter formatAdapter;
     private final RuleAndMlDetectionService detector;
     private final CorrelationEngineService correlator;
 
@@ -29,13 +31,20 @@ public class IngestController {
         List<RawLog> rawToSave = new ArrayList<>();
         List<NormalizedEvent> normalized = new ArrayList<>();
 
+        Map<String, Map<String, Object>> adaptedById = new LinkedHashMap<>();
+        Map<String, RawLog> rawById = new LinkedHashMap<>();
         for (Map<String, Object> raw : logs) {
-            RawLog r = normalizer.toRawLog(raw);
-            if (!rawLogRepo.existsByEventId(r.getEventId())) {
-                rawToSave.add(r);
-                normalized.add(normalizer.normalize(raw));
-            }
+            Map<String, Object> adapted = formatAdapter.adapt(raw);
+            RawLog r = normalizer.toRawLog(raw, adapted);
+            if (rawById.putIfAbsent(r.getEventId(), r) == null) adaptedById.put(r.getEventId(), adapted);
         }
+        Set<String> stored = rawById.isEmpty() ? Set.of() : rawLogRepo.findStoredIds(rawById.keySet());
+        Map<String, String> aliases = normalizer.loadAliases();
+        rawById.forEach((id, r) -> {
+            if (stored.contains(id)) return;
+            rawToSave.add(r);
+            normalized.add(normalizer.normalize(adaptedById.get(id), aliases));
+        });
         rawLogRepo.saveAll(rawToSave);
         detector.applyRulesAndMl(normalized);
         List<Incident> incidents = correlator.correlateBatch(normalized);

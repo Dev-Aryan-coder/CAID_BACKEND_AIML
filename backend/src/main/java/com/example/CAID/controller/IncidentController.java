@@ -5,6 +5,7 @@ import com.example.CAID.dto.FalsePositiveRequest;
 import com.example.CAID.entity.*;
 import com.example.CAID.repository.*;
 import com.example.CAID.service.ai.AiInvestigationClientService;
+import com.example.CAID.service.correlation.CorrelationEngineService;
 import com.example.CAID.service.sse.SseService;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
@@ -32,6 +33,7 @@ public class IncidentController {
     public List<Map<String, Object>> listIncidents() {
         List<Map<String, Object>> out = new ArrayList<>();
         for (Incident inc : incidentRepo.findAllByOrderByRiskScoreDescUpdatedAtDesc()) {
+            if (CorrelationEngineService.MERGED.equals(inc.getStatus())) continue;
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("incident_id", inc.getIncidentId());
             m.put("title", inc.getTitle());
@@ -151,6 +153,8 @@ public class IncidentController {
         m.put("outcome", e.getOutcome());
         m.put("kill_chain_stage", e.getKillChainStage());
         m.put("mitre_technique", e.getMitreTechnique());
+        m.put("rule_name", e.getRuleName());
+        m.put("tactic", e.getTactic());
         m.put("rule_score", e.getRuleScore());
         m.put("ml_anomaly_score", e.getMlAnomalyScore());
         m.put("ml_contributors", parseList(e.getMlContributorsJson()));
@@ -162,6 +166,9 @@ public class IncidentController {
         m.put("incident_id", cf.getIncidentId());
         m.put("mode", cf.getMode());
         m.put("used_fallback", cf.isUsedFallback());
+        Map<String, Object> router = parseMap(cf.getRouterJson());
+        m.put("answer_source", router.get("answer_source"));
+        m.put("models_used", router.get("models_used"));
         m.put("template_fallback_text", cf.getTemplateFallbackText());
         m.put("hypothesis_json", parseMap(cf.getHypothesisJson()));
         m.put("challenger_notes_json", parseMap(cf.getChallengerNotesJson()));

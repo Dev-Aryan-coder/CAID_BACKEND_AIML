@@ -17,11 +17,12 @@ public class EcsNormalizationService {
 
     private final EntityAliasRepository aliasRepo;
     private final VisibilityService visibilityService;
+    private final LogFormatAdapter formatAdapter;
     private final ObjectMapper objectMapper;
 
-    public RawLog toRawLog(Map<String, Object> raw) {
-        String eventId = str(raw.get("event_id"), "EVT-" + UUID.randomUUID().toString().substring(0, 8));
-        String source = str(raw.get("source_system"), "unknown");
+    public RawLog toRawLog(Map<String, Object> raw, Map<String, Object> adapted) {
+        String eventId = str(adapted.get("event_id"), "EVT-" + UUID.randomUUID().toString().substring(0, 8));
+        String source = str(adapted.get("source_system"), "unknown");
         String json;
         try {
             json = objectMapper.writeValueAsString(raw);
@@ -29,14 +30,15 @@ public class EcsNormalizationService {
             json = "{}";
         }
         return RawLog.builder()
-                .eventId(eventId)
+                .eventId(LogFormatAdapter.fit(eventId, 64))
                 .sourceSystem(source)
                 .ingestedAt(Instant.now())
                 .rawPayload(json)
                 .build();
     }
 
-    public NormalizedEvent normalize(Map<String, Object> raw) {
+    /** Pass the record through {@link LogFormatAdapter} first. */
+    public NormalizedEvent normalize(Map<String, Object> raw, Map<String, String> aliases) {
         String eventId = str(raw.get("event_id"), "EVT-" + UUID.randomUUID().toString().substring(0, 8));
         String source = str(raw.get("source_system"), "identity");
         visibilityService.recordHeartbeat(source);
@@ -61,7 +63,7 @@ public class EcsNormalizationService {
 
         String outcome = str(raw.get("outcome"), "success");
 
-        String resolvedEntity = resolveEntity(rawActor, source);
+        String resolvedEntity = resolveEntity(rawActor, source, aliases);
 
         Map<String, Object> metrics = new LinkedHashMap<>();
         metrics.put("bytes_out", num(raw.get("bytes_out")));
@@ -75,29 +77,46 @@ public class EcsNormalizationService {
         }
 
         return NormalizedEvent.builder()
-                .eventId(eventId)
+                .eventId(LogFormatAdapter.fit(eventId, 64))
                 .timestamp(ts)
                 .sourceSystem(source)
-                .rawActor(rawActor)
-                .resolvedEntityId(resolvedEntity)
-                .sourceIp(ip)
-                .sourceHost(sourceHost)
-                .targetAssetId(asset)
-                .action(action)
+                .rawActor(LogFormatAdapter.fit(rawActor, 128))
+                .resolvedEntityId(LogFormatAdapter.fit(resolvedEntity, 64))
+                .sourceIp(LogFormatAdapter.fit(ip, 64))
+                .sourceHost(LogFormatAdapter.fit(sourceHost, 128))
+                .targetAssetId(LogFormatAdapter.fit(asset, 64))
+                .action(LogFormatAdapter.fit(action, 128))
                 .outcome(outcome)
                 .killChainStage("benign")
                 .ruleScore(0.0)
                 .mlAnomalyScore(0.0)
                 .metricsJson(metricsJson)
+                .attributes(ruleAttributes(raw, action, outcome, metrics))
                 .build();
     }
 
-    private String resolveEntity(String rawActor, String source) {
-        Optional<EntityAlias> exact = aliasRepo.findByRawActorAndSourceSystem(rawActor, source);
-        if (exact.isPresent()) return exact.get().getResolvedEntityId();
-        return aliasRepo.findFirstByRawActor(rawActor)
-                .map(EntityAlias::getResolvedEntityId)
-                .orElse(rawActor);
+    private Map<String, String> ruleAttributes(Map<String, Object> raw, String action, String outcome, Map<String, Object> metrics) {
+        Map<String, String> attrs = formatAdapter.attributes(raw);
+        attrs.put("action", action);
+        attrs.put("outcome", outcome);
+        metrics.forEach((k, v) -> attrs.put(k, v.toString()));
+        return attrs;
+    }
+
+    /** All known aliases, loaded once per batch instead of once per event. */
+    public Map<String, String> loadAliases() {
+        Map<String, String> aliases = new HashMap<>();
+        for (EntityAlias a : aliasRepo.findAll()) {
+            aliases.put(a.getSourceSystem() + "|" + a.getRawActor().toLowerCase(Locale.ROOT), a.getResolvedEntityId());
+            aliases.putIfAbsent("|" + a.getRawActor().toLowerCase(Locale.ROOT), a.getResolvedEntityId());
+        }
+        return aliases;
+    }
+
+    private String resolveEntity(String rawActor, String source, Map<String, String> aliases) {
+        String actor = rawActor.toLowerCase(Locale.ROOT);
+        String any = aliases.getOrDefault("|" + actor, rawActor);
+        return aliases.getOrDefault(source + "|" + actor, any);
     }
 
     private String firstNonBlank(Map<String, Object> map, String... keys) {

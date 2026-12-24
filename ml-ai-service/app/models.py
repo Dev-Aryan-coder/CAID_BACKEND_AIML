@@ -29,6 +29,11 @@ class NormalizedEventInput(BaseModel):
     is_new_target_asset: int = 0
     failed_logins_last_15m: int = 0
     distinct_hosts_touched_1h: int = 1
+    # The user's own usual volume, as mean and spread of log(1 + value). None = too little history.
+    bytes_mean: Optional[float] = None
+    bytes_std: Optional[float] = None
+    rows_mean: Optional[float] = None
+    rows_std: Optional[float] = None
 
 
 class ScoreRequest(BaseModel):
@@ -76,11 +81,20 @@ class FalsifierCheckResult(BaseModel):
     override_applied: Optional[str] = None
 
 
+class ClaimCheck(BaseModel):
+    source: str  # "summary" | "hypothesis"
+    text: str
+    supported: bool
+    problems: List[str] = Field(default_factory=list)
+    event_ids: List[str] = Field(default_factory=list)
+
+
 class FalsifierAudit(BaseModel):
     overall_passed: bool
     checks: List[FalsifierCheckResult]
     recomputed_risk_score: int
     downgraded_claims: List[str] = Field(default_factory=list)
+    claims: List[ClaimCheck] = Field(default_factory=list)
 
 
 class RecommendedActionItem(BaseModel):
@@ -93,6 +107,7 @@ class InvestigateResponse(BaseModel):
     incident_id: str
     mode: str  # "boost" | "teamwork"
     used_fallback: bool
+    answer_source: str = "live"  # "live" | "cached" | "template"
     models_used: List[str]
     router_json: Dict[str, Any]
     hypothesis_json: Dict[str, Any]

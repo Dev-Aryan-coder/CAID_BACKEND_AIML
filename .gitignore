@@ -26,3 +26,6 @@ simulator/data/public/
 # Logs & temp
 *.log
 .DS_Store
+
+# Collector bookmark
+collector/collector_state.json

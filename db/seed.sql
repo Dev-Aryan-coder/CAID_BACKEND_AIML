@@ -1,5 +1,5 @@
--- CyberTrace AI — Enterprise Seed Data (Entities, Crown Jewel Assets, Known Changes, Pitfalls)
-USE cybertrace_ai;
+-- CAID (Cyber AI Defence) — Enterprise Seed Data (Entities, Crown Jewel Assets, Known Changes, Pitfalls)
+USE CAID_db;
 
 -- Entity Aliases (resolves heterogeneous identities across 5 systems)
 INSERT INTO entity_aliases (raw_actor, source_system, resolved_entity_id, display_name, role, department) VALUES

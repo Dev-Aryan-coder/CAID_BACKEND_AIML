@@ -107,7 +107,7 @@ class TestMLAndFalsifiers(unittest.TestCase):
         }
         audit, fixed = run_plain_code_falsifiers(req, hyp, rep)
         self.assertFalse(audit.overall_passed)
-        self.assertEqual(len(audit.checks), 4)
+        self.assertEqual(len(audit.checks), 5)
         self.assertNotIn("EVT-FAKE-999", fixed["cited_event_ids"])
         self.assertEqual(fixed["stage_sequence"], ["initial_access", "privilege_escalation"])
         self.assertEqual(fixed["exfiltration_status"], "Suspected / Unconfirmed")

@@ -19,6 +19,8 @@ from collections import Counter, defaultdict
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
 import urllib.request
+
+from caid_client import api_key
 import urllib.error
 
 DATASET_PATH = os.path.join(
@@ -169,7 +171,7 @@ def _send_live_batch(sample_logs: List[Dict[str, Any]]) -> Dict[str, Any]:
     req = urllib.request.Request(
         INGEST_URL,
         data=json.dumps({"logs": sample_logs}).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+        headers={"Content-Type": "application/json", "X-API-Key": api_key()},
         method="POST",
     )
     try:
