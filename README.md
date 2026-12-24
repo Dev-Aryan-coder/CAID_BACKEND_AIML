@@ -123,7 +123,7 @@ The first start creates the `CAID_db` database, its tables and the demo accounts
 
 ### 4. Dashboard
 
-Follow the [CAID_FRONTEND README](https://github.com/Dev-Aryan-coder/CAID_FRONTEND#set-up), open http://localhost:5173 and click **Replay Attack Live**. The score climbs from 57 to 83 as the attack unfolds.
+Follow the [CAID_FRONTEND README](https://github.com/Dev-Aryan-coder/CAID_FRONTEND#set-up), open http://localhost:5173 and click **Replay attack**. The score climbs from 57 to 83 as the attack unfolds.
 
 Free Groq keys allow about 100 requests per model per day, which is roughly 10 replays.
 
