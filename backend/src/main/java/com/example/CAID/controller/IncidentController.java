@@ -76,7 +76,10 @@ public class IncidentController {
 
     @PostMapping("/{id}/approve-action")
     public Map<String, Object> approveAction(@PathVariable String id, @RequestBody ApprovalRequest req) {
-        ResponseAction action = actionRepo.findById(req.getActionId())
+        // The action must belong to the incident in the address.
+        ResponseAction action = Optional.ofNullable(req.getActionId())
+                .flatMap(actionRepo::findById)
+                .filter(a -> id.equals(a.getIncidentId()))
                 .orElseThrow(() -> new IllegalArgumentException("Action not found: " + req.getActionId()));
         action.setApprovalStatus("APPROVED".equalsIgnoreCase(req.getDecision()) ? "APPROVED" : "REJECTED");
         action.setApprovedBy(req.getApprovedBy() != null ? req.getApprovedBy() : "soc-analyst-01");

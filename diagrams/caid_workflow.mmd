@@ -1,0 +1,26 @@
+flowchart TB
+  subgraph DETECT["1 &nbsp; DETECT &nbsp;(rules and maths decide)"]
+    direction LR
+    A[("Logs<br/><small>Windows · AWS<br/>database · network</small>")] --> B["Normalise<br/><small>one format</small>"]
+    B --> C["Resolve aliases<br/><small>many names,<br/>one person</small>"]
+    C --> D["53 rules<br/><small>MITRE ATT&CK</small>"]
+    C --> E["ML model<br/><small>Isolation Forest</small>"]
+    D --> F["Correlate<br/><small>person · IP<br/>host · 60 min</small>"]
+    E --> F
+    F --> G{{"Risk score<br/><small>0 to 100</small>"}}
+  end
+  subgraph VERIFY["2 &nbsp; INVESTIGATE, VERIFY, DECIDE &nbsp;(AI explains, code checks, people decide)"]
+    direction LR
+    H["Prompt guard<br/><small>spots injection</small>"] --> I["Investigator<br/><small>GPT-OSS 120B</small>"]
+    I --> J["Challenger<br/><small>Qwen 27B<br/>argues back</small>"]
+    J --> K{"5 Falsifiers"}
+    K -- "supported" --> N["Verified report"]
+    K -- "not supported" --> M["Sentence removed"]
+    M --> N
+    N --> P["Analyst<br/><small>approves or<br/>rejects</small>"]
+  end
+  DETECT ==> VERIFY
+  classDef key fill:#ED1B76,stroke:#ED1B76,color:#ffffff
+  classDef human fill:#1FB59C,stroke:#1FB59C,color:#0B0B0D
+  class K,G key
+  class P human

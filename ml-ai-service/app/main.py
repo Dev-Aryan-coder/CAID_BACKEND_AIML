@@ -1,4 +1,8 @@
 import os
+
+# Must be set before numpy loads. Our model does not use these threads, and each one reserves memory.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware

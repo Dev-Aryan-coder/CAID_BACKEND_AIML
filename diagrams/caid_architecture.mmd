@@ -1,0 +1,25 @@
+flowchart LR
+  S["Log sources<br/><small>Windows · Sysmon<br/>AWS · DB · network</small>"]
+  subgraph B["SPRING BOOT BACKEND"]
+    direction LR
+    B1["Ingest API<br/><small>key protected</small>"] --> B2["Normalise,<br/>aliases, rules"]
+    B2 --> B4["Correlation<br/>+ risk score"]
+  end
+  subgraph M["FASTAPI AI SERVICE"]
+    direction LR
+    M1["Isolation Forest"]
+    M2["AI orchestrator"] --> M3["5 Falsifiers"]
+  end
+  G(["Groq LLMs"])
+  DB[("MySQL 8")]
+  U["React dashboard"]
+  S --> B1
+  B2 <--> M1
+  B4 <--> M2
+  M2 <--> G
+  B4 <--> DB
+  B4 -- "live updates (SSE)" --> U
+  classDef key fill:#ED1B76,stroke:#ED1B76,color:#ffffff
+  classDef human fill:#1FB59C,stroke:#1FB59C,color:#0B0B0D
+  class M3,B4 key
+  class U human

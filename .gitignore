@@ -32,3 +32,4 @@ collector/collector_state.json
 
 # Local backups
 backup_*.zip
+backup_*.sql
