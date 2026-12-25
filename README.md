@@ -16,6 +16,14 @@ This repository holds the backend, the ML and AI service, the detection rules an
 
 ## How it works
 
+### Architecture
+
+![CAID System Architecture](diagrams/caid_architecture.png)
+
+### Investigation workflow
+
+![CAID Investigation Workflow](diagrams/caid_workflow.png)
+
 ```text
 Windows / AWS / other logs
         |
@@ -185,6 +193,7 @@ python simulator/compare_detection.py --seed 5
 | `ml-ai-service/` | ML model, Groq investigation and Falsifiers |
 | `simulator/` | Demo data, recording replay and evaluation scripts |
 | `collector/` | Live event collector for Windows |
+| `diagrams/` | Architecture and workflow diagrams (`.png` and Mermaid `.mmd` sources) |
 | `db/` | Database schema and demo data for reference |
 
 `CAID_PS01_Blueprint.pdf` is the original plan. Where it differs, this README is correct.
